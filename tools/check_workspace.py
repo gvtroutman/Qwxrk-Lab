@@ -1,0 +1,251 @@
+"""Optional browser regression test. Install Playwright and Chromium before running."""
+from pathlib import Path
+import json
+import sys
+import tempfile
+import threading
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import field as f
+
+
+def walkthrough(b, width):
+    p=b.new_page(viewport={'width':width,'height':840})
+    p.set_default_timeout(10000)
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    def check(name):
+        print(name,width,p.evaluate('[document.documentElement.scrollWidth,document.body.dataset.space]'),errors,flush=True)
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert p.locator('body').get_attribute('data-space') == name
+    def nav(key):
+        if width<940:p.click('#menu')
+        p.click(f'[data-space-link="{key}"]')
+    p.goto(f'http://127.0.0.1:{f.port}/')
+    p.wait_for_selector('#tryForecast:enabled')
+    check('home')
+    p.click('#tryForecast')
+    p.wait_for_selector('body[data-space=research]')
+    check('research')
+    p.click('#pRun')
+    p.wait_for_selector('body[data-space=analyze]')
+    p.wait_for_selector('#phaseChart svg')
+    check('analyze')
+    nav('notebook')
+    p.fill('#pEntry','Review the gap in cycle 33')
+    nav('home')
+    nav('notebook')
+    assert p.input_value('#pEntry')=='Review the gap in cycle 33'
+    p.click('#pAppend')
+    p.wait_for_function("!document.querySelector('#pEntry').value")
+    check('notebook')
+    nav('publish')
+    check('publish')
+    with p.expect_download() as d:p.click('#pPackage')
+    with ZipFile(d.value.path()) as archive:
+        assert archive.namelist() and archive.testzip() is None
+    nav('explore')
+    p.fill('#searchStudies','TESS')
+    check('explore')
+    with p.expect_popup() as popup:
+        p.click('#workExplore a[href="/community.html"]')
+    board = popup.value
+    board.set_default_timeout(6000)
+    board.get_by_role("button", name="Geometry").click()
+    board.locator("article:visible textarea").first.fill("Equal area")
+    board.get_by_role("button", name="New proposal").click()
+    board.get_by_role("button", name="Geometry").click()
+    assert board.locator("article:visible textarea").first.input_value() == "Equal area"
+    board.click("article:visible summary")
+    assert "22" in board.inner_text("article:visible details")
+    board.select_option("article:visible select", label="Match")
+    for index in (1, 2):
+        board.locator("article:visible textarea").nth(index).fill("Count shared faces")
+    with board.expect_download() as draft:
+        board.click("article:visible button")
+    report = draft.value.path().read_text(encoding="utf8")
+    assert "Equal area" in report and "cubes.qwxrk" in report and "Match" in report
+    assert board.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    board.close()
+    p.keyboard.press('Control+k')
+    p.fill('#queryWork','Home')
+    p.keyboard.press('Enter')
+    p.wait_for_selector('#workHome')
+    p.click('#workNew')
+    p.click('#gCancel')
+    p.click('#pFork')
+    p.fill('#pQuestion','Unsaved research question')
+    nav('explore')
+    nav('home')
+    assert p.inner_text('#openQuestion') == 'Unsaved research question'
+    p.click('#returnProject')
+    assert p.input_value('#pQuestion')=='Unsaved research question'
+    nav('home')
+    p.click('#firstLesson')
+    p.wait_for_selector('#welcome')
+    p.click('#wSkip')
+    p.wait_for_selector('main')
+    assert not errors,errors
+    p.close()
+
+
+def import_measurements(browser, width, paste):
+    page = browser.new_page(viewport={"width": width, "height": 840})
+    page.set_default_timeout(8000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(f"http://127.0.0.1:{f.port}/#work/research")
+    page.click("#pImport")
+    if paste:
+        page.select_option("#gMode", "paste")
+        page.fill("#gPaste", "site\tpair\tA\tB\nLake\t01\t1\t\nLake\t01\t2\t4")
+        page.fill("#gUnit", "mL")
+        page.fill("#gSource", "Synthetic test data")
+        page.click("#gNext")
+        page.wait_for_selector("#gError:has-text('Records 1 and 2')")
+        assert "measurement B" in page.inner_text("#gError")
+        page.fill("#gPaste", "place\ttrial\tbefore\tafter\textra\nLake\t01\t1\t3\tPRIVATE")
+    else:
+        page.set_input_files("#gFile", {
+            "name": "local.json", "mimeType": "application/json",
+            "buffer": b'[{"place":"Lake","trial":"01","before":1,"after":3,"extra":"PRIVATE"}]'
+        })
+    page.click("#gMap")
+    for index, field in enumerate(("place", "trial", "before", "after")):
+        page.locator("#gColumns select").nth(index).select_option(field)
+    page.fill("#gUnit", "mL")
+    page.fill("#gSource", "Synthetic test data")
+    page.click("#gNext")
+    page.wait_for_selector("#gStats dd")
+    assert page.locator("#gStats dd").all_text_contents() == ["1", "1", "1 to 1", "3 to 3"]
+    assert page.eval_on_selector("#guide", "el => el.scrollWidth <= el.clientWidth")
+    page.click("#gNext")
+    page.wait_for_selector("body[data-space=analyze]")
+    with page.expect_download() as download:
+        page.locator("#workActions button", has_text="Save with result").click()
+    raw = download.value.path().read_bytes()
+    assert b"PRIVATE" not in raw and b"local.json" not in raw
+    project = json.loads(raw)
+    assert project["inputs"]["pairs"] == [["Lake", "01", 1, 3]]
+    assert project["expected"]["mean_change"] == 2
+    assert f.qwxrk.builtins().process(project, True)["status"] == "match"
+    assert not errors, errors
+    page.close()
+    print("Import and replay passed", width, "paste" if paste else "file")
+
+
+def assistant(browser):
+    page = browser.new_page(viewport={"width": 375, "height": 840})
+    page.set_default_timeout(7000)
+    calls, runs, errors = [], [], []
+    def critique(route):
+        calls.append(route.request.post_data_json)
+        route.fulfill(json={"choices": [{"message": {"content": "Check site imbalance."}}]},
+                      headers={"Access-Control-Allow-Origin": "*"})
+    page.route("https://model.invalid/v1/chat/completions", critique)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("request", lambda r: runs.append(r.post_data_json)
+            if "/project-record/" in r.url or "/project-run" in r.url else None)
+    page.goto(f"http://127.0.0.1:{f.port}/#work/research")
+    page.click("#pAssistant")
+    page.fill("#gIdea", "Compare paired measurements at two sites")
+    page.click("#gSuggest")
+    assert "paired" in page.inner_text("#gReason")
+    page.click("#gPaired")
+    page.fill("#gPrediction", "The mean increase is more than 5 mL.")
+    page.fill("#gTarget", "5")
+    page.once("dialog", lambda d: d.accept())
+    page.click("#gDraftPrediction")
+    assert "greater than 5" in page.input_value("#gPrediction")
+    page.click("#gPlan summary")
+    page.fill("#gEndpoint", "https://model.invalid/v1/chat/completions")
+    page.fill("#gModel", "test-model")
+    page.fill("#gToken", "dummy-token")
+    page.once("dialog", lambda d: d.accept())
+    page.click("#gCritique")
+    page.wait_for_selector("#gFeedback:has-text('imbalance')")
+    assert len(calls) == 1 and "Hill" not in json.dumps(calls)
+    page.click("#gNext")
+    page.wait_for_selector("#gAudit:visible")
+    assert not runs and "mean change > 5" in page.inner_text("#gAudit")
+    assert "Distinguishing test" in page.inner_text("#gAudit")
+    assert "excluding each site" in page.inner_text("#gEvidence")
+    with page.expect_download() as download:
+        page.click("#gDownload")
+    brief = json.loads(download.value.path().read_bytes())
+    assert brief["fingerprint"] in page.inner_text("#gAudit")
+    assert "dummy-token" not in json.dumps(brief) and not runs
+    page.click("#gBack")
+    page.click("#gNext")
+    page.get_by_text("Approve and run once", exact=True).click()
+    page.wait_for_selector("#pConclusion:visible")
+    assert len(runs) == 1 and "dummy-token" not in json.dumps(runs)
+    assert "test-model" in runs[0]["notes"]
+    assert "not met" in page.input_value("#pConclusion")
+    page.click("#pFollow")
+    assert page.input_value("#cBudget") == "3" and len(runs) == 1
+    assert not page.inner_text("#cProgress")
+    page.evaluate("window.labSpace.go('analyze')")
+    page.fill("#pConclusion", "Two mL fell short of the threshold.")
+    page.click("#pToNote")
+    assert page.input_value("#pEntryKind") == "Conclusion"
+    assert page.input_value("#pEntry").startswith("Two mL")
+    page.click("#pAppend")
+    page.wait_for_function("!document.querySelector('#pEntry').value")
+    page.fill("#cBudget", "2")
+    for step in (1, 2):
+        page.click("#cStep")
+        page.wait_for_selector(f"#cProgress:has-text('{step} / 2')")
+    assert not errors and len(runs) == 1
+    page.close()
+    print("Assistant approval, mock critique and notebook passed")
+
+    for key in ("paired", "rain", "grid", "cubes", "simulation", "transit"):
+        page = browser.new_page()
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(f"http://127.0.0.1:{f.port}/#work/research")
+        page.click("#pAssistant")
+        page.click(f'[data-method="{key}"]')
+        page.click("#gNext")
+        page.wait_for_selector("#gRecord:visible")
+        page.uncheck("#gRecord")
+        page.click("#gNext")
+        page.wait_for_selector("#pConclusion:visible", timeout=15000)
+        assert "criterion" in page.input_value("#pConclusion"), key
+        assert page.is_hidden("#pToNote")
+        assert not errors, errors
+        print("Offline plan passed", key, flush=True)
+        page.close()
+
+
+def main():
+    with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
+        root = Path(folder)
+        f.init(root)
+        f.science = f.observatory.Observatory(root)
+        # Keep report generation and literature fetching out of this local UI test.
+        with patch.object(f.desk.Desk, "schedule", lambda self: None):
+            f.reports = f.desk.Desk(root)
+        f.tools = f.workshop.Workshop(f.db, f.lock, root)
+        f.history = f.historical.History(root)
+        with f.ThreadingHTTPServer(("127.0.0.1", 0), f.Handler) as server:
+            f.port = server.server_port
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                with pw.chromium.launch() as browser:
+                    assistant(browser)
+                    import_measurements(browser, 320, True)
+                    import_measurements(browser, 1320, False)
+                    for width in (1320, 768, 375, 320):
+                        walkthrough(browser, width)
+            finally:
+                server.shutdown()
+                f.db.close()
+
+
+if __name__ == "__main__":
+    main()
