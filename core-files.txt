@@ -66,6 +66,13 @@ dataset_import.py
 desk.js
 desk.py
 director.py
+experimental_design.py
+uncertainty.py
+test_experimental_design.py
+test_uncertainty.py
+compatibility.json
+test_beta_compatibility.py
+ROADMAP.md
 precision.py
 adversarial.py
 test_adversarial.py

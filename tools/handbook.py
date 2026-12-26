@@ -8,6 +8,7 @@ GUIDES = {
     "STUDIES.md": ("studies.html", "Research results"),
     "COMMUNITY.md": ("community.html", "Roadmap and governance"),
     "PARTICIPATE.md": ("participate.html", "Join a study"),
+    "ROADMAP.md": ("roadmap.html", "Release roadmap"),
     "EVIDENCE.md": ("evidence.html", "Evidence and review"),
     "PROJECTS.md": ("projects.html", "Projects and plugins"),
     "EXTENDING.md": ("developers.html", "Developer kit"),
@@ -16,7 +17,7 @@ GUIDES = {
 SAMPLES = {"examples/cubes.qwxrk", "examples/water.qwxrk", "examples/spread.py", "first_study.ipynb"}
 SAMPLES.update("examples/"+name+".qwxrk" for name in ("catchment","sector","ribs"))
 SAMPLES.update({".github/ISSUE_TEMPLATE/research-question.md", ".github/ISSUE_TEMPLATE/scientific-review.md"})
-SAMPLES.update({"PARTICIPATE.md", "discovery_protocol.json", "research/discovery/thermal.md",
+SAMPLES.update({"PARTICIPATE.md", "ROADMAP.md", "RELEASE.md", "discovery_protocol.json", "research/discovery/thermal.md",
                 "research/discovery/water.md", "research/discovery/astronomy.md"})
 
 

@@ -1,0 +1,81 @@
+name: Core distribution
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '13 8 * * 1'
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pip-audit==2.10.1
+      - name: Audit pinned core and optional dependencies
+        run: |
+          status=0
+          for file in requirements*.txt; do
+            python -m pip_audit --disable-pip --no-deps -r "$file" || status=1
+          done
+          python -m pip_audit -r requirements.txt || status=1
+          exit "$status"
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check release files against the Git commit
+        run: python tools/freeze_source.py --check
+      - run: python tools/package_core.py
+      - run: python -m zipfile -e dist/qwxrk-lab.zip dist/check
+      - name: Check native Windows launcher
+        if: runner.os == 'Windows'
+        working-directory: dist/check
+        shell: cmd
+        run: call Start.cmd --verify
+      - name: Verify extracted distribution
+        working-directory: dist/check
+        shell: bash
+        run: |
+          set -eu
+          python launch.py --verify
+          python launch.py --doctor
+          python launch.py --report
+          if [ -f .venv/bin/activate ]; then source .venv/bin/activate; else source .venv/Scripts/activate; fi
+          python -m pip check
+          python -m unittest test_launch test_beta_compatibility
+          python tools/build_beta.py
+          python tools/build_beta.py
+          python tools/review_beta.py
+          python -c "from pathlib import Path; assert Path('../qwxrk-lab.zip').read_bytes() == Path('dist/qwxrk-lab.zip').read_bytes()"
+          python -m unittest discover -s research/two_cavities/reference -p test_reference.py
+          python verify.py
+          python conjectures.py voxel-evidence.json --verify
+          python -m unittest discover -v
+          for test in test_*.js; do node "$test"; done
+          python -m pip install playwright==1.63.0
+          python -m playwright install chromium --only-shell
+          python tools/check_workspace.py
+          python -m pip install --only-binary=:all: -r requirements-agent.txt
+          python -m unittest -v test_lab_mcp
+          python -m pip install --only-binary=:all: -r requirements-manuscript.txt
+          python -c "import manuscript_render as m; m.ImageFont.truetype(m.font_path(), 16)"
+          python -m pip check
