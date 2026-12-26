@@ -4,7 +4,7 @@
 
 ## Field trials
 
-Open **Field trials** in the dashboard sidebar or open [trials.html](trials.html) directly in a browser. The single file works offline and can travel with a study. The initial gutter example is synthetic. Try leaving out Hill and compare the conclusion with the pooled result.
+Open **Field trials** under **Tools and labs** in the dashboard sidebar or open [trials.html](trials.html) directly in a browser. The single file works offline and can travel with a study. The initial gutter example is synthetic. Try leaving out Hill and compare the conclusion with the pooled result.
 
 1. Choose **New study**. Specify the question, units, direction, minimum useful gain and repeatable procedure. Save the protocol before collecting observations. It contains no measurements. A protocol is editable and has no trusted timestamp.
 2. Use **Open study** to load a protocol on another computer. Give each site a distinct name. For each independent setup, record one matched baseline and trial under comparable conditions. Randomize assignment where possible. Repeated readings on one setup are not independent pairs.
@@ -58,7 +58,7 @@ Run `python -m unittest test_replication` for temporary-database tests and `node
 
 Type a question on the local dashboard, Home or Research and press **Enter** or **Start research**. You can also select an example to fill in the box. The current run and its result appear under **My questions**. Keep the tab open until it finishes. Questions and results stay in this browser at this dashboard address.
 
-**Phase 46 background research** runs while the local coordinator is open, even after you close the dashboard. Type a question, choose a follow-up budget and a round limit, and select **Queue in background**. **Start research** still runs a single foreground campaign. **Queue question** on a saved card starts a new campaign with that card's question and saved budget. Custom questions may use the configured model server in the first round.
+**Phase 46 background research** runs while the local coordinator is open, even after you close the dashboard. Type a question, open **Research settings**, choose a follow-up budget and a round limit, and select **Queue in background**. **Start research** still runs a single foreground campaign. **Queue question** on a saved card starts a new campaign with that card's question and saved budget. Custom questions may use the configured model server in the first round.
 
 Open **Background research** to see the order and the reason for each selection. One round runs at a time. Contradictory results, failed model checks with an available follow-up and outliers take priority over new questions, followed by routine continuations. Ties go to the job waiting longest at that priority. A round can add up to six follow-up experiments. The first round also runs the initial checks. Later rounds use the same model and evidence and run only when a follow-up remains. The default two rounds with three follow-ups each allow six extra experiments total. Zero disables follow-ups. These limits count experiments, not elapsed time.
 

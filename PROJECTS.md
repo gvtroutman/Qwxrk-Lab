@@ -3,18 +3,18 @@
 ## First result from Home
 
 1. On desktop **Home**, choose a field and predict the outcome. For example, choose Geometry and decide whether two shapes can have the same exposed area but different volumes. Choosing an answer opens the study without running it.
-2. In **Investigate**, inspect the inputs and recording setting. **Replay locally** uses the installed method. Recording stores the full inputs and result in the local notebook. You can turn it off before running.
+2. In **Research**, inspect the inputs and recording setting. **Replay locally** uses the installed method. Recording stores the full inputs and result in the local notebook. You can turn it off before running.
 3. In **Analyze**, compare your prediction with the chart. The cube example has 22 exposed faces on each shape and volumes of five and six cubes. Choose **Download .qwxrk** to keep the replayable project. Your tutorial answer stays in the tab and is separate from the recorded project. Use **Add a note** to keep your interpretation.
 
-Use **Discover** for the full library. **Reproduce** opens saved .qwxrk files and compares the original with a local replay. If the results differ, check the listed fields and preserve both results. **Publish** prepares local downloads for review. Nothing is posted automatically. **Notebook** resumes recorded work. Browser preferences remember the starter field and library filter when storage is available. Download unsaved drafts before closing the tab.
+Use **Explore** for the full library. **Reproduce** opens saved .qwxrk files and compares the original with a local replay. If the results differ, check the listed fields and preserve both results. **Publish** prepares local downloads for review. Nothing is posted automatically. **Notebook** resumes recorded work. Browser preferences remember the starter field and library filter when storage is available. Download unsaved drafts before closing the tab.
 
-Use Ctrl K (Cmd K on Mac) to find a stage or experiment. Existing Explore and Research bookmarks still open Discover and Investigate.
+Use Ctrl K (Cmd K on Mac) to find a stage or experiment.
 
 ## Three studies for independent review
 
-**Sector 11 follow-up.** In Discover search for Sector 11, inspect the [recorded project](examples/holdout.qwxrk) and choose Replay locally. The calculation matched the archived table but only one cycle qualified. Three were required. A replay match can coexist with insufficient scientific evidence. Read the [holdout report](research/validation71/astronomy.md) and [fixed protocol](research/validation71/PROTOCOL.md). The separate astronomy kit includes the original FITS observation for a full reduction.
+**Sector 11 follow-up.** In Explore search for Sector 11, inspect the [recorded project](examples/holdout.qwxrk) and choose Replay locally. The calculation matched the archived table but only one cycle qualified. Three were required. A replay match can coexist with insufficient scientific evidence. Read the [holdout report](research/validation71/astronomy.md) and [fixed protocol](research/validation71/PROTOCOL.md). The separate astronomy kit includes the original FITS observation for a full reduction.
 
-The [thermal](research/validation71/thermal.md) and [rain](research/validation71/water.md) studies await measurements. Use Physical experiments from Home and leave prior evidence empty. Freeze the plan and keep the randomized order before recording data. Use a separate fresh plan for each study.
+The [thermal](research/validation71/thermal.md) and [rain](research/validation71/water.md) studies await measurements. Use Physical experiments from Explore and leave prior evidence empty. Freeze the plan and keep the randomized order before recording data. Use a separate fresh plan for each study.
 
 Run `python discovery_kits.py` in the lab environment to create three standalone archives in `dist/discovery-59-60`. Each contains a report, the relevant [fixed decision rule](discovery_protocol.json), a complete results table, input data or geometry, source code and a file manifest. Extract each archive separately and follow its README to replay it. No personal notebook or network access is needed for analysis.
 
@@ -24,7 +24,7 @@ Run `python discovery_kits.py` in the lab environment to create three standalone
 
 ## Test a prediction on the bench
 
-From desktop Home choose **Physical experiments**. Use a single target condition per plan. Inspect the frozen geometry arrays before making measurements. Thermal entries are column heights in equal grid units. Water entries are horizontal steps per row, repeated for ten rows. Specify the physical scale, material, fixture, target exposure, stabilization or collection interval and how readings are averaged. The comparison uses the discovery screen's predicted gain and 5% relative thermal or five percentage point water threshold. These are dimensionless model comparisons. No conversion from simulated rainfall or conductance to a physical setting has been established.
+From desktop Explore choose **Physical experiments**. Use a single target condition per plan. Inspect the frozen geometry arrays before making measurements. Thermal entries are column heights in equal grid units. Water entries are horizontal steps per row, repeated for ten rows. Specify the physical scale, material, fixture, target exposure, stabilization or collection interval and how readings are averaged. The comparison uses the discovery screen's predicted gain and 5% relative thermal or five percentage point water threshold. These are dimensionless model comparisons. No conversion from simulated rainfall or conductance to a physical setting has been established.
 
 1. Enter each instrument ID, calibration date, reference and check result. Supply the signed additive correction and a residual absolute error bound in the channel units. Use calibrated net heating power after losses, tared water masses and comparable steady or time-integrated readings. Freeze and save the JSON before collecting data. Retain a separate copy for review.
 2. Download the randomized six-pair template. Fill it from the sensor log, preserving the header and row order. Each row is a summary of one trial. Keep original time series separately. Record a failure reason on any unusable row. Preserve unsuccessful runs. For a stopped experiment, mark remaining rows as unattempted and explain why. A mismatch in exposure or environment excludes the pair and leaves the verdict incomplete.
