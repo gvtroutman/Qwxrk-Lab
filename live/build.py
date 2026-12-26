@@ -56,7 +56,7 @@ change('<a href="install.html" class="btn clear">Get the lab <span>→</span></a
 source = source[:source.index('<a href="library.html"')] + '<a href="/#work/explore">Study library →</a></div></div>\n' + source[source.index('<div class="cards">'):]
 source = source[:source.index('<section class="next">')] + '''<section id="replay" class="next"><div class="wrap">
 <h2>Replay on desktop</h2><p>Save a .qwxrk project. In the desktop lab, choose Research → Open .qwxrk → Replay locally.
-Compare the result with your browser calculation. Desktop release files are still in private testing.</p>
+Compare the result with your browser calculation. The desktop lab is a free public beta. <a href="/findings#desktop">Get it here</a>.</p>
 <a href="/">Return to the Observatory →</a></div></section></main>
 ''' + source[source.index('<dialog '):]
 change('Read full protocol →','Open study notebook →')
