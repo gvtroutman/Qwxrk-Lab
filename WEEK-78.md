@@ -2,6 +2,8 @@
 
 26 December 2026. **Accepted by the repository owner the same day:** stay in beta, publish a public beta download, and use the shorter list for 1.0.
 
+The public beta, [0.7.0-beta.10](https://github.com/gvtroutman/Qwxrk-Lab/releases/tag/v0.7.0-beta.10), was published on 26 December 2026 after its automated tests passed on Windows, Linux and macOS. The 60-day period therefore ends no earlier than 24 February 2027.
+
 Recommendation to the repository owner. Prepared by the development team's AI assistant, not by an independent reviewer.
 
 ## Recommendation: stay in beta, and make the beta public

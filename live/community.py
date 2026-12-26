@@ -220,7 +220,7 @@ def findings_page(rows):
 <p>Have a better question? <a href="{ask}">Suggest one on GitHub ↗</a> You'll need a free account, and your post will be public.</p></section>
 <section id="roadmap"><h2>What happens next</h2><ol class="road">{road}</ol></section>
 <section id="credit"><h2>Contributors</h2><p>No outside contributors yet. When someone checks a finding, reviews a study or sends code, we'll ask how they want to be credited before listing them. Staying anonymous is fine.</p></section>
-<section id="desktop"><h2>The desktop lab</h2><p>Run studies on your own data, on Windows, Mac or Linux. It's free, needs no account, and your data stays on your computer.</p>
+<section id="desktop"><h2>The desktop lab</h2><p>Run studies on your own data, on Windows, Mac or Linux. It's free and needs no account. Your study files stay on your computer unless you share them.</p>
 <ol class="road"><li><p>Install <a href="https://www.python.org/downloads/">Python 3.12 ↗</a> (64-bit) if you don't have it.</p></li><li><p>Download the lab and extract the ZIP into a new folder.</p></li><li><p>On Windows, double-click <b>Start.cmd</b>. On Mac or Linux, open a terminal in the folder and run <b>python3.12 launch.py</b>. The first start takes a few minutes.</p></li></ol>
 <div class="actions"><a class="btn" href="{DOWNLOAD}">Download the public beta ↗</a><a href="/take-part">Or check a finding in your browser →</a></div>
 <p class="fine">It's a beta, so keep backups and check important results another way. No independent security review has been done yet.</p></section>
