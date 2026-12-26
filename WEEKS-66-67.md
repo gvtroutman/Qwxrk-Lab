@@ -35,6 +35,8 @@ python launch.py --report
 
 pip-audit 2.10.1 reported CVE-2026-137940 for Pillow 13.0.0 in the core, manuscript and sky pins and the resolved core audit. Direct checks of the agent and solver requirements reported no findings. This does not cover every optional transitive dependency. The [GitHub advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) lists moderate severity and no patched version. No direct ImageMath reference was found in the packaged Python source. Indirect use has not been ruled out. Do not suppress the finding or treat it as resolved.
 
+**26 December follow-up.** The advisory still lists every Pillow release through 13.0.0 as affected, so neither an upgrade nor a downgrade helps. A search of the installed packages for the core, sky, manuscript, agent and solver requirements on Windows with Python 3.12 found ImageMath only inside Pillow itself. The search covered Python source and compiled extensions, not names built at run time. A release test now fails if packaged Python source uses ImageMath. The finding stays open and the dependency check keeps failing until a fixed Pillow release is pinned and tested.
+
 ## Before distribution
 
 1. Recheck upstream, review exposure and test an appropriate fixed dependency when available. Run the resolved core and pinned optional audits again. If pins or code change, create a new version and new hashes.
