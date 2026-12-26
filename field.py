@@ -263,8 +263,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(b)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Frame-Options','DENY')
-        self.end_headers()
-        self.wfile.write(b)
+        try:
+            self.end_headers()
+            self.wfile.write(b)
+        except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+            # A closed tab cannot receive another response. Never retry a recorded run.
+            self.close_connection=True
     def valid(self):
         return self.headers.get('Host') in ['127.0.0.1:'+str(port),'localhost:'+str(port)]
     def do_GET(self):

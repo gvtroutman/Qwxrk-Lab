@@ -248,6 +248,8 @@ test_questions.py
 test_qwxrk.py
 test_relations.py
 test_release.py
+test_response_delivery.py
+tools/check_snapshot.py
 test_launch.py
 test_replication.py
 test_research_cycle.py
