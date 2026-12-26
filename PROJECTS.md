@@ -2,6 +2,14 @@
 
 Open **Research desk → Portable projects** in the dashboard. Choose **Open .qwxrk** and select [the cube experiment](examples/cubes.qwxrk). Inspect the method and recorded result, then choose **Replay locally**. You should see two shapes with 22 exposed faces and volumes of five and six. The same surface area can enclose different volumes.
 
+## Three studies for independent review
+
+Run `python discovery_kits.py` in the lab environment to create three standalone archives in `dist/discovery-59-60`. Each contains a report, the relevant [fixed decision rule](discovery_protocol.json), a complete results table, input data or geometry, source code and a file manifest. Extract each archive separately and follow its README to replay it. No personal notebook or network access is needed for analysis.
+
+* [Thermal design](research/discovery/thermal.md) compares equal-material fins and tests a penalty for restricted airflow.
+* [Rain capture](research/discovery/water.md) tests a three-lane outlet under four additional rain intensities.
+* [TESS timing](research/discovery/astronomy.md) tests whether a known signal repeats consistently across observed cycles. It preserves a failed prediction.
+
 ## Guided first experiment
 
 1. In **Research desk → Portable projects**, select **New research project**. Choose water collection, astronomy, mathematics, geometry, engineering or field trials.

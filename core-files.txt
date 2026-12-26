@@ -64,8 +64,17 @@ dataset_import.py
 desk.js
 desk.py
 director.py
+execution_checks.py
+test_execution_checks.py
 test_director.py
 discovery.js
+discovery_protocol.json
+discovery_replay.py
+discovery_kits.py
+test_discovery_kits.py
+research/discovery/thermal.md
+research/discovery/water.md
+research/discovery/astronomy.md
 evidence_log.py
 evidence_template.html
 examples/catchment.qwxrk
