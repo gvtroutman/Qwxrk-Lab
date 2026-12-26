@@ -1,0 +1,10 @@
+{
+  "decision": "insufficient coverage",
+  "eligible": 1,
+  "paired": 2,
+  "medians_ppm": {
+    "predicted": -26.05,
+    "control": 10.1
+  },
+  "difference_ppm": -36.15
+}

@@ -387,6 +387,16 @@ test_campaign_studies.py
 test_knowledge_base.py
 test_priorities.py
 tess_forecast.py
+tess_holdout.py
+examples/holdout.qwxrk
+research/validation71/source.json
+research/validation71/events.json
+research/validation71/summary.json
+research/validation71/PROTOCOL.md
+research/validation71/astronomy.md
+research/validation71/thermal.md
+research/validation71/water.md
+test_validation71.py
 examples/forecast.qwxrk
 examples/forecast-events.json
 site/forecast.html

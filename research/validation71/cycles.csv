@@ -1,0 +1,5 @@
+cycle,corrected_n,corrected_predicted,corrected_control,corrected_rank,raw_n,raw_predicted,raw_control,raw_rank,meets
+44,15,,7.5,,15,,-29.8,,
+45,6,0.7,6.9,,6,-30.4,19.6,,
+46,10,,,,10,,,,
+47,11,-52.8,13.3,10,11,-62.7,8.5,11,False

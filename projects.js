@@ -370,6 +370,8 @@
  }
  const pretty=x=>JSON.stringify(x,null,2)
  function finding(result){
+  if(project.plugin==='holdout@1'&&Number.isInteger(result.eligible))
+   return 'Sector 11 · '+result.decision+'. Eligible cycles: '+result.eligible+' (minimum 3). A matched replay verifies the calculation only.'
   if(project.plugin==='forecast@1'&&Number.isFinite(result.primary?.difference))
    return 'Sector 8 median difference '+result.primary.difference+' parts per million (ppm).'
   if(project.plugin==='sector@1'&&result['4']?.predicted&&result['4']?.control)

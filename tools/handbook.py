@@ -19,6 +19,8 @@ SAMPLES.update("examples/"+name+".qwxrk" for name in ("catchment","sector","ribs
 SAMPLES.update({".github/ISSUE_TEMPLATE/research-question.md", ".github/ISSUE_TEMPLATE/scientific-review.md"})
 SAMPLES.update({"PARTICIPATE.md", "ROADMAP.md", "RELEASE.md", "discovery_protocol.json", "research/discovery/thermal.md",
                 "research/discovery/water.md", "research/discovery/astronomy.md"})
+SAMPLES.update("research/validation71/"+name+".md" for name in ("astronomy","thermal","water","PROTOCOL"))
+SAMPLES.add("examples/holdout.qwxrk")
 
 
 def inline(text):

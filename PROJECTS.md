@@ -12,6 +12,10 @@ Use Ctrl K (Cmd K on Mac) to find a stage or experiment. Existing Explore and Re
 
 ## Three studies for independent review
 
+**Sector 11 follow-up.** In Discover search for Sector 11, inspect the [recorded project](examples/holdout.qwxrk) and choose Replay locally. The calculation matched the archived table but only one cycle qualified. Three were required. A replay match can coexist with insufficient scientific evidence. Read the [holdout report](research/validation71/astronomy.md) and [fixed protocol](research/validation71/PROTOCOL.md). The separate astronomy kit includes the original FITS observation for a full reduction.
+
+The [thermal](research/validation71/thermal.md) and [rain](research/validation71/water.md) studies await measurements. Use Physical experiments from Home and leave prior evidence empty. Freeze the plan and keep the randomized order before recording data. Use a separate fresh plan for each study.
+
 Run `python discovery_kits.py` in the lab environment to create three standalone archives in `dist/discovery-59-60`. Each contains a report, the relevant [fixed decision rule](discovery_protocol.json), a complete results table, input data or geometry, source code and a file manifest. Extract each archive separately and follow its README to replay it. No personal notebook or network access is needed for analysis.
 
 * [Thermal design](research/discovery/thermal.md) compares equal-material fins and tests a penalty for restricted airflow.

@@ -306,7 +306,7 @@
  }
  function source(plugin){
   const method=plugin.split('@')[0]
-  if(['forecast','sector','transit'].includes(method))return 'TESS observations'
+  if(['forecast','sector','transit','holdout'].includes(method))return 'TESS observations'
   if(['simulation','catchment','rain','ribs'].includes(method))return 'Simulation'
   if(method==='paired')return 'Paired data'
   return method
