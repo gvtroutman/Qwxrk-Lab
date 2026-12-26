@@ -1,0 +1,187 @@
+{
+  "columns": [
+    "length",
+    "cyclic_words",
+    "passed",
+    "polynomials",
+    "mixed_profiles"
+  ],
+  "rows": [
+    [
+      2,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      4,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      6,
+      4,
+      1,
+      1,
+      0
+    ],
+    [
+      8,
+      10,
+      0,
+      0,
+      0
+    ],
+    [
+      10,
+      26,
+      1,
+      1,
+      0
+    ],
+    [
+      12,
+      80,
+      2,
+      2,
+      0
+    ],
+    [
+      14,
+      246,
+      5,
+      4,
+      0
+    ],
+    [
+      16,
+      810,
+      12,
+      5,
+      0
+    ],
+    [
+      18,
+      2704,
+      43,
+      20,
+      0
+    ],
+    [
+      20,
+      9252,
+      116,
+      38,
+      0
+    ],
+    [
+      22,
+      32066,
+      387,
+      119,
+      1
+    ],
+    [
+      24,
+      112720,
+      1206,
+      303,
+      4
+    ]
+  ],
+  "hits": [
+    [
+      {
+        "word": "AAAABBABABBAAAABBBABBB",
+        "profile": [
+          6802,
+          4,
+          24
+        ]
+      },
+      {
+        "word": "AAAAABBBABAABBBAABABBB",
+        "profile": [
+          6802,
+          4,
+          72
+        ]
+      }
+    ],
+    [
+      {
+        "word": "AAABAAABBABBBABAAABBABBB",
+        "profile": [
+          19010,
+          24,
+          48
+        ]
+      },
+      {
+        "word": "AAAAABBABABBBAABBAABABBB",
+        "profile": [
+          19010,
+          24,
+          336
+        ]
+      }
+    ],
+    [
+      {
+        "word": "AAAABABBBAAAABBBABABBABB",
+        "profile": [
+          17170,
+          4,
+          24
+        ]
+      },
+      {
+        "word": "AAAABABBAABABBBBAAABABBB",
+        "profile": [
+          17170,
+          4,
+          72
+        ]
+      }
+    ],
+    [
+      {
+        "word": "AAAABBABAAABBBAABBBABABB",
+        "profile": [
+          21058,
+          8,
+          48
+        ]
+      },
+      {
+        "word": "AAABAAABBBAABABBBABAABBB",
+        "profile": [
+          21058,
+          8,
+          144
+        ]
+      }
+    ],
+    [
+      {
+        "word": "AAABAABABABBAABABBABABBB",
+        "profile": [
+          38418,
+          4,
+          8
+        ]
+      },
+      {
+        "word": "AAABABAABBBABAABBABABBAB",
+        "profile": [
+          38418,
+          28,
+          56
+        ]
+      }
+    ]
+  ]
+}

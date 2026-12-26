@@ -1,0 +1,28 @@
+<div class="wrap handbook" id="pilotKit">
+<aside><div class="tag">Beta · __VERSION__</div>
+<a href="#task">Choose a task</a><a href="#finish">Record outcome</a>
+<a href="beta.html#feedback" target="_blank" rel="noopener">Write detailed feedback ↗</a></aside>
+<article id="task"><div class="tag">Usability pilot</div>
+<h1>Try the lab on your own</h1>
+<p>Choose one task. Start the timer when you’re ready. Work in the new tab and return here as soon as you finish or get stuck. It’s fine to stop early. Keep this page open while you work.</p>
+<p>Participation is optional. This page sends nothing. Only the summary you choose to share leaves your device.</p>
+<label>Task<select id="track"></select></label>
+<div class="trial"><h2 id="taskTitle"></h2><p id="brief"></p>
+<div class="actions"><a class="btn" id="begin" target="_blank" rel="noopener">Start task ↗</a>
+<output id="elapsed" aria-live="off">00:00</output><button id="end" disabled>Stop timer</button></div>
+<p id="timing" role="status">Time includes time spent in another tab.</p></div>
+<h2 id="finish">How did it go?</h2>
+<form id="pilotForm">
+<label>Visit<select id="visit"><option value="first">First attempt</option><option value="return">Return visit</option></select></label>
+<label>System<select id="system"><option value="unknown">Prefer not to say</option><option value="windows">Windows</option><option value="macos">macOS</option><option value="linux">Linux</option><option value="other">Other</option></select></label>
+<label>Result<select id="outcome" required><option value="">Select an outcome</option><option value="solo">Completed without help</option><option value="help">Completed with help</option><option value="blocked">Could not finish</option><option value="different">Result differed on replay</option></select></label>
+<label>First point of difficulty<select id="friction" required><option value="">Select one</option><option value="none">No difficulty</option><option value="navigation">Finding the experiment</option><option value="setup">Installation</option><option value="inputs">Changing inputs</option><option value="meaning">Interpreting results</option><option value="save">Saving a project</option><option value="replay">Replaying a project</option><option value="code">Writing or testing code</option><option value="other">Other</option></select></label>
+<label>Would you use the lab again?<select id="intent"><option value="unknown">Undecided</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+<button class="btn" id="preview" disabled>Review my summary</button>
+</form>
+<div id="result" hidden><pre id="summary"></pre>
+<p>Save the JSON file and send it privately to your inviter if you choose. For a return visit, use the same invitation. You can describe a confusing step separately in the <a href="beta.html#feedback" target="_blank" rel="noopener">feedback form</a>.</p>
+<button class="btn" id="download">Save summary ↓</button></div>
+<p><a href="pilot.html">Start a fresh attempt</a> · This clears any unsaved summary.</p>
+</article></div>
+<script src="pilot.js"></script>

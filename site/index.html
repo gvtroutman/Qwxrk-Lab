@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Qwxrk Lab is an R&amp;D foundation. Run experiments in your browser and replay the results with our free, open-source research tools.">
+<title>qwxrk lab · Open research</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="home">
+<div class="dark mast">
+<header class="wrap">
+<a class="wordmark" href="index.html"><svg width="34" height="36" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h12M16 4v10L5 32q-1 4 4 4h22q5 0 4-4L24 14V4"/></g><path d="M10 32l5-9q4 3 10 0l5 9" fill="#bcaaff"/><circle cx="21" cy="18" r="2" fill="#bcaaff"/></svg>qwxrk lab</a>
+<nav aria-label="Main"><a href="index.html#projects">Experiments</a><a href="install.html">Desktop lab</a><a href="guides.html">Guides</a><a href="beta.html">Beta</a></nav>
+<a class="github" href="https://github.com/gvtroutman/Field-Lab">GitHub ↗</a>
+</header></div>
+<main>
+<div class="dark"><div class="wrap">
+<div class="hero"><div class="intro">
+<div class="tag"><i></i> R&amp;D foundation</div>
+<h1>Research you<br>can <em>rerun.</em></h1>
+<p>Run a browser experiment, save your inputs and share a result someone else can check.</p>
+<div class="actions"><a class="btn" href="#projects">Explore experiments <span>↓</span></a><a href="install.html" class="btn clear">Get the lab <span>→</span></a></div>
+</div>
+<button id="sky" data-open="transit" aria-label="Open the TESS astronomy experiment">
+<canvas width="1100" height="920" id="star" aria-hidden="true"></canvas>
+<svg viewBox="0 0 550 460" aria-hidden="true">
+<ellipse cx="291" cy="198" rx="268" ry="68" transform="rotate(-24 291 198)" fill="none" stroke="#ffc799" stroke-opacity=".48" stroke-dasharray="3 5"/>
+<path d="M367 161l52-60h93" stroke="#f2e9dc" opacity=".75" fill="none"/>
+<circle cx="367" cy="161" r="3" fill="#fff"/>
+<text x="420" y="91">TIC 261136679</text>
+<g id="trace"></g>
+</svg>
+<span class="caption">TESS · Sector 1 <b>Inspect the dip ↗</b></span>
+</button></div>
+</div></div>
+<section class="wrap" id="projects">
+<div class="sectionhead"><div><h2>Browser experiments</h2>
+<p>Choose a question to explore. Everything runs in this tab.</p></div><div class="actions"><a href="library.html">Experiment library →</a><a href="showcase.html">Research showcase →</a><a href="guides.html#protocols">Read the protocols →</a></div></div>
+<div class="cards">
+<button data-open="transit"><div class="plate" id="light"></div><small>Astronomy</small><h3>Measure a star’s dip</h3><p>Change the time window around a transit in NASA’s TESS observations.</p><strong>Open experiment ↗</strong></button>
+<button data-open="rain"><div class="plate" id="drops"></div><small>Passive water collection</small><h3>Route the rain</h3><p>Adjust channel capacity and see how much rain reaches the center outlets.</p><strong>Open experiment ↗</strong></button>
+<button data-open="grid"><div class="plate" id="dots"></div><small>Discrete mathematics</small><h3>Avoid three in a line</h3><p>Place twelve points on a six-by-six grid without lining up any three.</p><strong>Open experiment ↗</strong></button>
+</div>
+</section>
+<section class="next"><div class="wrap sectionhead"><div><h2>Ready to replay your result?</h2>
+<p>Open your saved .qwxrk file in the desktop lab to check the calculation.</p></div>
+<a class="btn" href="install.html#replay">Replay instructions →</a></div></section>
+</main>
+<footer><div class="wrap"><b>qwxrk lab</b><a href="qwxrk-lab.zip" download>Download ZIP ↓</a><a href="LICENSE" download>MIT license</a><a href="beta.html#feedback">Give feedback</a><a href="community.html">Roadmap</a><a href="#home">Back to top ↑</a></div></footer>
+<dialog aria-labelledby="title"><div class="top"><small id="category"></small><button id="close" aria-label="Close experiment">×</button></div>
+<h2 id="title"></h2><p id="question"></p><div id="plot"></div><div id="control"></div>
+<div id="reading" aria-live="polite"></div><p id="explain"></p>
+<details id="method"><summary>Method, source and next question</summary><p id="notes"></p><a id="protocol">Read full protocol →</a> <a id="source">Original TESS measurements ↗</a></details>
+<div class="actions"><button class="btn" id="save">Save .qwxrk ↓</button><button id="reset">Reset</button><a id="how" href="install.html#replay">How to replay →</a></div></dialog>
+<script src="studies.js"></script><script src="app.js"></script>
+</body></html>

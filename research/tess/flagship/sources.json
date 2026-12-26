@@ -1,0 +1,14 @@
+{
+  "1": {
+    "url": "https://archive.stsci.edu/missions/tess/tid/s0001/0000/0002/6113/6679/tess2018206045859-s0001-0000000261136679-0120-s_lc.fits",
+    "sha256": "1eecffff3afa7e8c4ad763b6907e62447bacf339968292d86be45acd9bf1d609"
+  },
+  "4": {
+    "url": "https://archive.stsci.edu/missions/tess/tid/s0004/0000/0002/6113/6679/tess2018292075959-s0004-0000000261136679-0124-s_lc.fits",
+    "sha256": "92a59bb156b927c5df6b4ab7c7e5bd7bdd884f523aeda2764c64712cfc27bfcf"
+  },
+  "8": {
+    "url": "https://archive.stsci.edu/missions/tess/tid/s0008/0000/0002/6113/6679/tess2019032160000-s0008-0000000261136679-0136-s_lc.fits",
+    "sha256": "dd991df6f4a0a1ac0cd3c7c31e03feeb762dfe9274948191be94c7ebc758b89a"
+  }
+}

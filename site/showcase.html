@@ -1,0 +1,26 @@
+<div class="wrap" id="showcase">
+<div class="tag">Research showcase · Series 01</div>
+<h1>What changes the result?</h1>
+<p>Explore three studies by changing one condition. Each comparison uses recorded results you can download and replay. Independent reviews are welcome.</p>
+<p><a href="topology/index.html">Polycube reference library &rarr;</a> Inspect 57 cavity geometries, download the census or test a voxel detector against 115 examples.</p>
+<section id="catchment">
+<div><div class="tag">01 / Water · Simulation</div><h2>Which layout catches more rain?</h2>
+<p>Four inward rows beat the original layout under heavy rain. Try a lighter input to see the tradeoff. We tested 210 layouts at fixed channel capacity.</p>
+<a href="studies.html#catchment">Read the method →</a> <a href="examples/catchment.qwxrk" download>Project ↓</a></div>
+<figure><label>Rain pattern<select><option value="2">Double</option><option value="1">Nominal</option><option value="0">Half</option><option value="3">Left-heavy</option><option value="4">Right-heavy</option></select></label>
+<div aria-live="polite"></div><figcaption>Share of modeled rainfall captured. Material costs and field yields remain unmeasured.</figcaption></figure></section>
+<section id="sector">
+<div><div class="tag">02 / Astronomy · Observations</div><h2>A dip returns on schedule</h2>
+<p>Timing from TESS Sector 1 predicted three dips in Sector 4. Compare them with a control a quarter period later. One event is particularly sensitive to processing.</p>
+<a href="forecast.html">Test the forecast in Sector 8 &rarr;</a> <a href="studies.html#sector">Read the method →</a> <a href="examples/sector.qwxrk" download>Project ↓</a></div>
+<figure><label>Sector 4 flux<select><option value="median_ppm">Corrected</option><option value="sap_median_ppm">Uncorrected</option></select></label>
+<div aria-live="polite"></div><figcaption>Median dip in parts per million. NASA TESS via MAST. Recurrence alone cannot establish the cause.</figcaption></figure></section>
+<section id="ribs">
+<div><div class="tag">03 / Thermal engineering · Simulation</div><h2>When do fins stop helping?</h2>
+<p>Six ribs improve the score at the nominal setting. Raise surface conductance to test whether the same profile still beats a flat surface.</p>
+<a href="studies.html#ribs">Read the method →</a> <a href="examples/ribs.qwxrk" download>Project ↓</a></div>
+<figure><label>Surface conductance<select><option>0.04</option><option selected>0.08</option><option>0.16</option><option>0.24</option><option>0.4</option></select></label>
+<div aria-live="polite"></div><figcaption>Heat transfer per nominal volume in model units. Calibrated measurements are pending.</figcaption></figure></section>
+<div class="actions"><a class="btn" href="install.html#replay">Replay a study →</a><a href="community.html">Roadmap and governance →</a><a href="beta.html#feedback">Offer a review →</a></div>
+</div>
+<script src="results.js"></script><script src="showcase.js"></script><script src="local_download.js"></script>

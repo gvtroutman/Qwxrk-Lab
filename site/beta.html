@@ -1,0 +1,38 @@
+﻿<div class="wrap handbook" id="beta">
+<aside><div class="tag">Beta · __VERSION__</div>
+<a href="#pilot">Test the lab</a><a href="#research">Independent review</a><a href="#feedback">Give feedback</a><a href="BETA.md" download>Tester guide ↓</a>
+</aside>
+<article id="pilot"><div class="tag">Community testing</div>
+<h1>Can you reproduce it?</h1>
+<p>Private candidate · <a href="YEAR-ONE.md" download>Release notes and migration guide</a> · <a href="questions.html">Reproduction challenges</a></p>
+<p>Joining the usability pilot? <a href="pilot.html">Start your timed task</a> before reading the walkthrough below.</p>
+<p>Try one experiment on your own computer. We want to know where you got stuck, what surprised you and whether your numbers agree with ours. A failed attempt is useful too.</p>
+<div class="actions"><a class="btn" href="index.html#rain" target="_blank" rel="noopener">Open rain experiment ↗</a><a href="#feedback">Report a problem ↓</a></div>
+<h2>Start in the browser</h2>
+<ol><li>Leave the gutter layout unchanged. Record the capture percentage at capacity 35, then set the slider to 10. Save the second run with <b>Save .qwxrk</b>.</li>
+<li>Before you check the reference values, explain why you think the result changed. If you only have a browser, you can report your findings now.</li>
+<li>For a desktop check, <a href="install.html" target="_blank" rel="noopener">install the lab</a>. Open the saved file in <b>Research desk → Portable projects</b> and choose <b>Replay locally</b>. Note the first difference, if any.</li></ol>
+<details><summary>Compare your results</summary><p>At capacity 35 the model captures 61.00% of the input. At 10 it captures 25.30%. Capacity limits flow before routing losses. This is simulated rainfall on one fixed design. A successful replay says nothing about real-world yield.</p></details>
+<h2 id="research">Independent review</h2>
+<p>Choose a study in your field. Keep the baseline, change one assumption and document the method and result. If you collect new observations, identify their source and explain how they are independent.</p>
+<div class="jumps"><a href="guides.html#rain">Water collection →</a><a href="guides.html#transit">Astronomy →</a><a href="guides.html#grid">Mathematics →</a></div>
+<p>To check the desktop installation, run <code>python beta_check.py</code> in the activated environment. The offline check replays six bundled examples and deliberately changes one result. It prints a short report without reading your studies.</p>
+<h2 id="feedback">Give feedback</h2>
+<p>Build a report locally. Nothing is submitted automatically. Leave out names, file paths, credentials, private measurements and unpublished research. Security concerns should stay off the public tracker.</p>
+<form id="betaForm">
+<div class="pair"><label>Topic<select id="topic"><option>Getting started</option><option>Browser experiment</option><option>Desktop installation</option><option>Replay discrepancy</option><option>Scientific method</option><option>Agent or plugin</option><option>Feature request</option></select></label>
+<label>Outcome<select id="outcome"><option>Completed</option><option>Blocked</option><option>Different result</option><option>Suggestion</option></select></label></div>
+<label>System and versions, if relevant<input id="environment" maxlength="140" placeholder="Operating system, browser or Python version"></label>
+<label>What did you try?<textarea id="steps" required maxlength="1600" rows="3" placeholder="Experiment, settings and steps to repeat"></textarea></label>
+<label>What did you expect?<textarea id="wanted" required maxlength="1000" rows="2"></textarea></label>
+<label>What happened?<textarea id="observed" required maxlength="2000" rows="4" placeholder="Result, first difference or suggested change"></textarea></label>
+<button class="btn" type="submit">Preview my report</button>
+</form>
+<div id="draft" hidden><h3>Review before sharing</h3>
+<pre id="report"></pre>
+<div class="actions"><button id="copy" class="btn">Copy report</button><button id="saveReport">Save text file ↓</button></div>
+<p role="status" id="copyStatus"></p>
+<p>GitHub issues are public. Paste only the details you want to share, review the issue and submit it yourself. For a private response, return the text file to the person who invited you.</p>
+<a href="https://github.com/gvtroutman/Field-Lab/issues/new" rel="noopener noreferrer" target="_blank">Open a blank GitHub issue ↗</a></div>
+</article></div>
+<script src="beta.js"></script>

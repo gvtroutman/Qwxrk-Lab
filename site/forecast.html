@@ -1,0 +1,82 @@
+<div class="wrap" id="forecast">
+<style>
+#forecast{max-width:830px;padding-block:48px 76px}
+#forecast h1{font-size:clamp(35px,5vw,60px);max-width:22ch}
+#forecast p{line-height:1.65;max-width:74ch}
+#forecast .plot{padding:clamp(14px,3vw,28px);border-radius:18px;background:#201e32;color:#f5f4ff;margin:26px 0}
+#forecast .plot p{color:#d9d5e8}
+#forecast .pick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#forecast select{background:#39334e;color:white;border:1px solid #807b99;border-radius:8px;padding:9px;font:inherit;max-width:100%}
+#forecast #depths{font-size:clamp(23px,4vw,36px);color:#a2efda;font-weight:650;margin:18px 0 0}
+#forecast .grid{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;height:204px;background:linear-gradient(transparent 49.7%,#8f8aab 49.7% 50.3%,transparent 50.3%)}
+#forecast .grid button{position:relative;background:none;padding:0;border:none;display:block;min-width:0;cursor:pointer}
+#forecast .grid button[aria-pressed=true]{outline:2px solid #e7dcff;border-radius:5px}
+#forecast .grid i{position:absolute;left:14%;width:72%;background:#b29ced;border-radius:3px}
+#forecast .grid button:first-child i{background:#85e4ce}
+#forecast .grid button:nth-child(5) i{background:#ffba7b}
+#forecast .ticks{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:5px 0;font:12px monospace}
+#forecast .ticks span{grid-column:span 4}
+#forecast .ticks span:last-child{text-align:right;grid-column:span 3}
+#forecast .ticks span:nth-child(4){grid-column:span 1}
+#forecast table{font-size:clamp(12px,2vw,16px);width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#forecast th,#forecast td{text-align:right;padding:10px 3px;border-bottom:1px solid #8886}
+#forecast th:first-child,#forecast td:first-child{text-align:left}
+</style>
+<div class="tag">Forecast 01 · NASA TESS · TIC 261136679</div>
+<h1>Would the dip return six months later?</h1>
+<p>We used Sector 1 to set a schedule for π Mensae. The predicted times showed a median dip 322.2 ppm deeper than the control in Sector 4. We kept the schedule fixed for Sector 8, including a cycle where the star appeared brighter.</p>
+<div class="plot">
+<div class="pick"><label for="mode">Sector 8 · Measurement</label><select id="mode"><option value="primary">Corrected flux</option><option value="raw">Raw aperture flux</option><option value="narrow">20% shorter windows</option><option value="wide">20% longer windows</option></select></div>
+<p id="depths" aria-live="polite"></p><p id="medians"></p>
+<table><thead><tr><th>Cycle</th><th>Predicted</th><th>Control</th></tr></thead><tbody id="cycles"></tbody></table>
+<p>Depths in parts per million (ppm). Positive values mean dimming. The control shifts every prediction a quarter period later. Cycle 33 lacks coverage in both windows.</p>
+</div>
+<h2>How unusual is the timing?</h2>
+<p>The original schedule ranks first among 16 phase offsets. The opposite phase also shows a dip. Select a bar for the corrected median and sample count at that offset.</p>
+<div class="plot"><div class="grid" id="phases"></div><div class="ticks"><span>0</span><span>4/16</span><span>8/16</span><span>12/16</span><span>15/16</span></div>
+<p id="readout" aria-live="polite"></p><p>Teal marks the forecast and orange marks the control. Above the center line is dimmer. The phase scan always uses the original duration and corrected flux.</p></div>
+<h2>What three cycles can tell us</h2>
+<p>The forecast passed our rule, but its magnitude depends on processing. Removing each observed cycle in turn leaves differences from 18.3 to 101.5 ppm. Resampling the three matched cycles gives a central 95% bootstrap range of −16.8 to 149.6 ppm. This crosses zero. With so few cycles, it is a sensitivity check with uncertain coverage.</p>
+<p>These are observations of a <a href="https://arxiv.org/abs/1809.05967">previously reported system</a>. Timing alone cannot identify the cause. A useful next test would compare another sector with an independently fixed schedule and inspect nearby stars for contamination.</p>
+<div class="actions"><a class="btn" href="examples/forecast.qwxrk" download>Download study ↓</a><a href="install.html#replay">Replay instructions</a><a href="showcase.html#sector">Sector 4</a></div>
+</div>
+<script src="forecast-data.js"></script>
+<script>
+(()=>{
+ const get=id=>document.getElementById(id),result=forecast.expected
+ function show(){
+  const mode=get('mode').value,r=result[mode],width=({narrow:80,wide:120})[mode]||100
+  get('depths').textContent='Median difference  +'+r.difference+' ppm'
+  get('medians').textContent=r.predicted+' ppm predicted minus '+(r.control<0?'('+r.control+')':r.control)+' ppm control'
+  const body=get('cycles')
+  body.replaceChildren()
+  for(const row of forecast.inputs.events.filter(e=>e.phase===0&&e.width===width)){
+   const shifted=forecast.inputs.events.find(e=>e.phase===4&&e.cycle===row.cycle&&e.width===width)
+   const tr=body.insertRow()
+   tr.insertCell().textContent=row.cycle
+   for(const e of [row,shifted]){
+    const d=e?.[mode==='raw'?'raw':'corrected']
+    tr.insertCell().textContent=d==null?'No data':(d/10).toFixed(1)
+   }
+  }
+ }
+ get('mode').onchange=show
+ show()
+ for(const r of result.phases){
+  const btn=document.createElement('button'),bar=document.createElement('i')
+  const label='Offset '+r.step+'/16 · '+r.median+' ppm · '+r.n+' windows'
+  btn.setAttribute('aria-label',label)
+  btn.setAttribute('aria-pressed','false')
+  const h=Math.max(.8,Math.abs(r.median)/2.4)
+  bar.style.height=h+'%'
+  bar.style.top=(r.median>=0?50-h:50)+'%'
+  btn.append(bar)
+  btn.onclick=()=>{
+   for(const el of get('phases').children)el.setAttribute('aria-pressed',String(btn===el))
+   get('readout').textContent=label
+  }
+  get('phases').append(btn)
+ }
+ get('phases').firstChild.click()
+})()
+</script>

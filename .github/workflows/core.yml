@@ -44,6 +44,8 @@ jobs:
           node-version: '22'
       - name: Check release files against the Git commit
         run: python tools/freeze_source.py --check
+      - run: python paper/check.py
+      - run: python research/two_cavities/census/replay_pairs.py --saved
       - run: python tools/package_core.py
       - run: python -m zipfile -e dist/qwxrk-lab.zip dist/check
       - name: Check native Windows launcher

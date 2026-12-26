@@ -1,0 +1,298 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passive water · Field Lab</title>
+<style>
+body{margin:0 auto;max-width:840px;color:var(--foreground,#16383e);font:15px/1.45 var(--font-sans,system-ui);font-variant-numeric:tabular-nums}
+p{margin:6px 0 14px}small,label,summary{font-size:13px}small,label{color:var(--muted-foreground,#51656c)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}button,input{font:inherit;color:inherit;background:transparent;border:1px solid var(--border,#b4c5c9);border-radius:6px;padding:6px 9px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--primary,#12665c);color:var(--primary-foreground,white)}
+.row{display:grid;grid-template-columns:76px 1fr 64px 64px;align-items:center;gap:9px;margin:10px 0;text-align:right}
+.row>:first-child{text-align:left}.track{background:var(--secondary,#edf2f3);border-radius:4px;overflow:hidden}.bar{height:16px;background:var(--chart-2,#12867b)}
+details{border-top:1px solid var(--border,#cdd9da);padding:10px 0}summary{cursor:pointer;font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:10px}input{display:block;width:100%;box-sizing:border-box;margin-top:4px}input:invalid{outline:2px solid var(--destructive,#ba433e)}a{color:inherit}
+#hybrid{margin:14px 0}#hybrid svg{display:block;max-width:560px;margin:auto}select{font:inherit;margin:10px 0;padding:5px}.levels{display:flex;gap:3px;align-items:end;height:86px;background:var(--secondary,#eff5f5)}.levels div{background:var(--chart-2,#309e99);flex:1;border-bottom:2px solid;box-sizing:border-box}table{width:100%;font-size:13px;text-align:right}td,th{padding:4px}
+</style>
+<body>
+<strong>Passive water · 30-day design study</strong>
+<p>Choose a hypothetical month or edit the inputs. Each collector operates without powered fans, pumps or chillers.</p>
+<nav></nav>
+<div id="hybrid">
+<label>Configuration <select id="version"><option value="2">V2 · passive</option><option value="1">V1 · manual</option></select></label>
+<div id="passive">
+<p><b>Separate gravity drains</b> · Only the rain roof feeds a float diverter with a slow reset drain. Dew and fog bypass it on independent lines. The solar still drains to an isolated test receiver.</p>
+<div id="limits"></div>
+<details open><summary>Passive cassette · joint geometry search</summary>
+<p>400 × 250 × 30 mm housing · open vertical channels, porous cloth and parallel capillary strips. No moving parts in the cassette.</p>
+<div id="joint"></div>
+<label>Bridge limit (L/m²/day)<input id="transport" type="number" value="0.15" min="0" max="20" step="any"></label>
+<small>Screening estimates only. The search varies air restriction, lateral wetting and thickness sensitivity across 27 scenarios. It minimizes the largest percentage loss against each scenario’s best design. Feed, heat, cooling and bridge limits apply. The manual fold comparison below is separate. Tank inputs stay unchanged.</small>
+</details>
+<details><summary>Fixed footprint · wick comparison</summary>
+<p>Each test cassette has a 400 × 250 mm face, 30 mm internal depth and the same 0.10 m² solar aperture. Vertical V-folds use 20 mm of depth. The flat control uses the feed setting below.</p>
+<div class="fields">
+<label>Wide fold retention (%)<input id="wide" type="number" value="80" min="0" max="100" step="any"></label>
+<label>Medium retention (%)<input id="medium" type="number" value="65" min="0" max="100" step="any"></label>
+<label>Tight fold retention (%)<input id="tight" type="number" value="40" min="0" max="100" step="any"></label>
+</div>
+<p><small>Retention is uptake per unit of actual wick area relative to flat. All starting values are hypothetical. The comparison below is independent of the tank simulation.</small></p>
+<div id="foldResults" aria-live="polite"></div>
+<small>Pitch is the distance between crests. Break-even is the retention needed to match flat uptake before downstream limits. Condensate is per test cassette over the selected month, before storage. The model assumes a fully wetted face, neglects fold thickness and counts one side only.</small>
+</details>
+<div class="fields" id="bridge"></div>
+<details><summary>How the passive still works</summary>
+<p>Air → exposed brine wick → capillary bridge → enclosed solar evaporator → cool wall → separate condensate receiver. Concentrated solution returns through the bridge. No scheduled vent changes.</p>
+<p>Feed is net water transferred per m² of aperture per productive day. The default is a test target matching V1 dry uptake per area. It stays fixed across presets. Solar cycles count productive days. Cooling power is net heat rejection per m² of aperture during condensation. Recovery applies after the lowest of the three limits. No additional cycles are credited.</p>
+<p>Totals assume the separate vessels can supply the same non-drinking trial demand within the combined storage limit. Set credit to zero for main tank only. No rain credit on the separate dew sheet. The float must reset between storms.</p>
+<p><a href="https://super.kaust.edu.sa/news/2024/08/22/solar-driven-atmospheric-water-extractor-provides-continuous-freshwater-output">KAUST’s demonstration</a> supports the transport mechanism. Yield at this scale and humidity is unverified. See also the <a href="https://www.ntotank.com/blog/first-flush-diverter-explained">float and bleed mechanism</a>.</p>
+</details></div>
+<div id="manual" hidden>
+<strong>Hybrid collector · shared gravity tank</strong>
+<svg viewBox="0 0 640 205" width="100%" role="img" aria-label="Vertical fog mesh, insulated rain and dew roof, and separate solar still drain by gravity to a common tank. Rain diversion bypasses the tank.">
+<defs><pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0L8 8M8 0L0 8" stroke="#5598a9" fill="none"/></pattern></defs>
+<g fill="currentColor" font-size="15" text-anchor="middle"><text x="95" y="22">Fog mesh</text><text x="318" y="22">Rain + night dew</text><text x="540" y="22">Solar still</text></g>
+<g stroke="#6094a5" stroke-width="3" fill="none" stroke-linejoin="round">
+<rect x="37" y="35" width="116" height="72" fill="url(#mesh)"/>
+<path d="M31 105v8h128v-8M217 40l197 72-4 9-197-72Z" fill="#74bdbb"/>
+<path d="M403 106v17h20v-14M480 109V39l120 38v32Z"/>
+<path d="M490 99l10-28 9 28 10-21 10 21 10-14 10 14" stroke="#cc9445" stroke-width="6"/>
+<path d="M95 113v17l178 25v9M412 123v13l-86 19v9M589 82v43l-210 30v9" stroke="#299fbb"/>
+<path d="M412 136l55 30" stroke-dasharray="5 4"/>
+<rect x="248" y="169" width="158" height="32" rx="6" fill="#136078" stroke="none"/>
+</g><text x="327" y="190" text-anchor="middle" font-size="15" fill="white">Covered tank</text><text x="473" y="176" font-size="14" fill="currentColor">First flush</text>
+</svg>
+</div><div class="fields" id="rig"></div>
+<label>Rain timing <select id="timing"><option value="7">All storms in week one</option><option value="30">Spread over the month</option></select></label>
+<div id="balance" aria-live="polite"></div>
+<details><summary>Daily water balance and assumptions</summary>
+<p>Empty tank at start. Equal rain events start on day one and are spaced within the selected window. Fog and dew hours are spread over rain-free days only. Solar cycles are spaced across the month. Inflow fills the tank before each evening draw. Excess spills. Shortfalls do not carry forward.</p>
+<p>Rain roof tilt is 20°. V1 shares that sheet with dew. V2 uses a separate dew surface. Rain uses its horizontal projection. The first-flush bypass is assumed to operate only during storms. Mesh and still contribute no rain. No storage leaks, shading or cross-interference are modeled. Zero area disables a module.</p>
+<div style="overflow:auto;max-height:275px"><table id="ledger"></table></div></details>
+</div>
+<strong>Individual collectors · per m²</strong>
+<div class="row"><small>Method</small><small>Litres over 30 days</small><small>L total</small><small>L/day</small></div>
+<section aria-live="polite"></section>
+<p><small>Daily averages include days with zero yield. Area means horizontal roof projection, frontal mesh, exposed dew sheet or solar aperture. These are separate collectors. Bars rescale to the largest result.</small></p>
+<details open><summary>Weather, operating days and sorbent uptake</summary><div class="fields" id="weather"></div></details>
+<details><summary>Collector assumptions and limits</summary><div class="fields" id="design"></div>
+<p>Rain uses one diversion per event, with equal rainfall per event. Fog uses the wind component through the mesh during fog only. Dew uses cooling power available for condensation after other heat gains. Count only hours below the dew point with liquid drainage.</p>
+<p>For V1 only, enter the working uptake per cycle at local humidity and count only successful solar regeneration days. Output is limited by both water uptake and usable solar heat. Recovery includes condensation and drainage. One cycle per day at most.</p>
+</details>
+<details><summary>Field measurements and model notes</summary>
+<p>These studies cover different sites and periods. The presets are illustrative assumptions. None reproduces a field site.</p>
+<p><b>Rain</b> · A <a href="https://www.mdpi.com/2073-4441/16/10/1402">roof study</a> reports earlier metal roof runoff of 92% and lower efficiencies in its own field sampling. Field Lab’s saved routing design captured 59.4% at capacity 20 and 68.7% at 35 in simulation. Use either percentage in place of the default to compare.</p>
+<p><b>Fog</b> · <a href="https://www.sciencedirect.com/science/article/pii/S0140196321002457">El Tofo, Chile</a> averaged 3.3 L/m²/day in a historical campaign. High humidity alone supplies no fog droplets.</p>
+<p><b>Dew</b> · <a href="https://www.sciencedirect.com/science/article/pii/S0169809509000209">Croatian collectors</a> yielded about 9.3 and 20 L/m²/year. The model uses 2.5 MJ per litre of condensation and assumes sufficient vapour supply.</p>
+<p><b>Sorbent</b> · A <a href="https://www.nature.com/articles/s44221-025-00447-2">Death Valley prototype</a> produced 57–161.5 mL per device per day. Its device total is not an area-normalized rate.</p>
+<p>Individual collector estimates exclude tank overflow, storage losses and treatment. Water quality is untested.</p></details>
+<script>
+const presets={
+'Mixed':[30,6,15,.15,2,45,20,4,.2],
+'Foggy coast':[2,2,140,.25,3,8,9,2,.25],
+'Clear nights':[0,0,0,0,0,150,24,5,.15],
+'Dry spell':[0,0,0,0,0,0,25,6,.05]}
+const fields=[
+['Rain (mm)',5000],['Rain events',500,true],['Fog hours',720],['Fog liquid (g/m³)',5],['Cross-mesh wind (m/s)',60],['Dew hours',720],['Solar cycles',30,true],['Sun per cycle (kWh/m²)',15],
+['Uptake (L/kg/cycle)',5,false,.2],['Rain capture (%)',100,false,85],['Diverted (mm/event)',100,false,.5],['Fog efficiency (%)',100,false,15],['Net dew cooling (W/m²)',100,false,15],['Dew drainage (%)',100,false,75],['Sorbent (kg/m²)',50,false,1],['Usable solar heat (%)',100,false,15],['Heat (kWh/L)',20,false,1.2],['Recovery (%)',100,false,60]]
+function yields([rain,n,h,lwc,v,d,c,s,u,r,loss,f,q,g,m,e,k,a]){
+ return [Math.max(0,rain-n*loss)*r/100,3.6*h*lwc*v*f/100,d*3600*q/2500000*g/100,c*Math.min(m*u,s*e/100/k)*a/100]
+}
+function bridgeLimits(data,[area,feed,watts,hours]){
+ const solar=data[7]*data[15]/100/data[16]
+ const cooling=watts*hours*3600/2500000
+ const output=Math.min(feed,solar,cooling)*data[6]*data[17]/100
+ return {feed,solar,cooling,output}
+}
+function foldStudy(data,bridge,retentions,transport){
+ const {feed,solar,cooling}=bridgeLimits(data,bridge)
+ return [0,40,25,16].map((pitch,i)=>{
+  const ratio=pitch?Math.hypot(1,40/pitch):1
+  const retention=i?retentions[i-1]/100:1
+  const uptake=feed*ratio*retention
+  const rates=[uptake,transport,solar,cooling]
+  const net=Math.min(...rates)
+  return {pitch,ratio,threshold:100/ratio,uptake,
+   limit:['Wick','Bridge','Heat','Cooling'][rates.indexOf(net)],
+   ml:net*100*data[6]*data[17]/100}
+ })
+}
+function geometrySearch(data,bridge,transport){
+ const {feed,solar,cooling}=bridgeLimits(data,bridge)
+ const cap=Math.min(transport,solar,cooling)
+ const designs=[],cases=[]
+ for(const drag of [.45,.9,1.5])for(const reach of [25,50,100])for(const penalty of [.1,.3,.6]){
+  cases.push({drag,reach,penalty})
+ }
+ // One vertical feed at the centre of each equal-width group of pleats.
+ for(let folds=0;folds<=32;folds++){
+  for(const depth of folds?[8,12,16,20,22]:[0]){
+   for(const t of [.15,.2,.25,.4,.6,.8,1])for(const n of [1,2,4,6,8,10,12,16,20,24,28,32]){
+    if(folds%n || depth+t+7>30)continue
+    const aspect=depth*folds/400
+    const width=400*Math.hypot(1,2*aspect)
+    const distance=width/(2*n)
+    // Hypotheses, not fitted coefficients. Normalize against a flat 0.6 mm, 8-feed control.
+    const scores=cases.map(({drag,reach,penalty})=>{
+     const wet=x=>Math.tanh(x)/x
+     const spread=wet(distance/(reach*Math.sqrt(t/.6)))/wet(25/reach)
+     const diffusion=(1+penalty)/(1+penalty*(t/.6)**2)
+     const open=(width-2*n)/(400-16)
+     const uptake=feed*open*spread*diffusion/(1+drag*aspect**2)
+     return Math.min(cap,uptake)*data[6]*data[17]
+    })
+    designs.push({folds,depth,t,n,width,distance,scores})
+   }
+  }
+ }
+ const best=cases.map((_,i)=>Math.max(...designs.map(d=>d.scores[i])))
+ for(const d of designs){
+  d.regret=Math.max(...d.scores.map((v,i)=>best[i]?1-v/best[i]:0))
+  d.mid=d.scores[13]
+ }
+ designs.sort((a,b)=>a.regret-b.regret || a.n-b.n || a.width-b.width || a.t-b.t)
+ const floor=designs.reduce((a,b)=>Math.min(...a.scores)>=Math.min(...b.scores)?a:b)
+ return {designs,best,cases,floor}
+}
+function production(data,bridge){
+ const result=yields(data)
+ if(bridge)result[3]=bridgeLimits(data,bridge).output*bridge[4]
+ return result
+}
+function simulate(data,[sheet,mesh,still,capacity,demand],windowDays,bridge){
+ const [,events,fog,,,dew,cycles]=data
+ const storms=Array(30).fill(0)
+ for(let i=0;i<events;i++)storms[Math.floor(i*windowDays/events)]++
+ const dry=storms.filter(n=>!n).length
+ if(fog>dry*24||dew>dry*24)throw Error('Too many fog or dew hours for the available rain-free days.')
+ const [rainL,fogL,dewL,stillL]=production(data,bridge)
+ let tank=0
+ return storms.map((n,i)=>{
+  const active=Math.floor((i+1)*cycles/30)>Math.floor(i*cycles/30)
+  const rain=n?rainL*n/events*sheet*Math.cos(Math.PI/9):0
+  const mist=n?0:fogL*mesh/dry
+  const film=n?0:dewL*(bridge?bridge[0]:sheet)/dry
+  const solar=active?stillL*still/cycles:0
+  const total=tank+rain+mist+film+solar
+  const spill=Math.max(0,total-capacity)
+  const delivered=Math.min(demand,total-spill)
+  tank=Math.max(0,total-spill-delivered)
+  return {rain,mist,film,solar,spill,delivered,tank}
+ })
+}
+function summary(rows,demand){
+ const sum=k=>rows.reduce((a,row)=>a+row[k],0)
+ return {days:rows.filter(r=>r.delivered+1e-9>=demand).length,
+  delivered:sum('delivered'),spill:sum('spill'),extra:sum('mist')+sum('film')+sum('solar')}
+}
+const out=document.querySelector('section')
+const inputs=fields.map(([name,max,whole,value],i)=>{
+ const label=document.createElement('label'),x=document.createElement('input')
+ label.textContent=name
+ x.type='number';x.min=i===16 ? .7 : 0;x.max=max;x.step=whole?1:'any';x.required=true;x.value=value??0
+ label.append(x);document.getElementById(i<9?'weather':'design').append(label)
+ x.oninput=()=>{if(i<9)select(null);draw()}
+ return x
+})
+const balance=document.getElementById('balance'),ledger=document.getElementById('ledger'),timing=document.getElementById('timing')
+const rig=[['Roof sheet (m²)',2],['Mesh (m²)',1],['Still (m²)',.5],['Tank (L)',35],['Daily draw (L)',1.5]].map(([name,v],i)=>{
+ const label=document.createElement('label'),x=document.createElement('input')
+ label.textContent=name;x.type='number';x.min=i>2 ? .01 : 0;x.max=10000;x.step='any';x.required=true;x.value=v
+ label.append(x);document.getElementById('rig').append(label);x.oninput=draw;return x
+})
+const el=id=>document.getElementById(id)
+const foldInputs=['wide','medium','tight','transport'].map(el)
+for(const input of foldInputs){input.required=true;input.oninput=draw}
+function drawJoint(data,bridge){
+ const box=el('joint')
+ if(!el('transport').validity.valid){box.textContent='Check bridge limit.';return}
+ const {designs,best,floor}=geometrySearch(data,bridge,el('transport').valueAsNumber)
+ const d=designs[0]
+ if(!best[0]){box.textContent='No modeled output. Check feed, transfer, productive days and recovery.';return}
+ if(!d.folds){box.textContent='A flat wick is sufficient under these limits. No fold advantage in the selected design.';return}
+ const pitch=400/d.folds
+ const path=Array.from({length:d.folds},(_,i)=>'L'+((i+.5)*pitch)+' '+(4+d.depth)+'L'+((i+1)*pitch)+' 4').join(' ')
+ const taps=Array.from({length:d.n},(_,i)=>'<circle cx="'+((i+.5)*400/d.n)+'" cy="'+(4+(d.folds/d.n%2?d.depth:0))+'" r="1.9" fill="#d59335"/>').join('')
+ const options=[['Balanced',d],['Highest minimum',floor],['Best flat by relative loss',designs.find(r=>!r.folds)],['Flat control',designs.find(r=>!r.folds&&r.n===8&&r.t===.6)]]
+ box.innerHTML='<b>'+d.folds+' pleats · '+pitch.toFixed(2)+' mm pitch · '+d.depth+' mm depth · '+d.t+' mm cloth</b>'+
+ '<svg width="100%" viewBox="-2 0 404 34" role="img" aria-label="Top view of folded cloth with gold feed contacts"><path d="M0 4 '+path+'" fill="none" stroke="#269e99" stroke-width="1.3"/>'+taps+'</svg>'+
+ '<p>'+d.n+' vertical capillary feeds (gold). Developed cloth width '+d.width.toFixed(1)+' mm. Maximum lateral wetting path '+d.distance.toFixed(1)+' mm.</p>'+
+ '<div style="overflow:auto"><table><caption>mL per 0.10 m² cassette over 30 days</caption><tr><th>Design</th><th>Folds / feeds</th><th>Low</th><th>Middle case</th><th>High</th></tr>'+
+ options.map(([name,r])=>'<tr><td>'+name+'</td><td>'+r.folds+' / '+r.n+'</td><td>'+Math.min(...r.scores).toFixed(1)+'</td><td>'+r.mid.toFixed(1)+'</td><td>'+Math.max(...r.scores).toFixed(1)+'</td></tr>').join('')+
+ '</table></div><p>'+designs.length+' designs. Largest relative loss for the balanced design is '+(100*d.regret).toFixed(1)+'%. Values are scenarios, not confidence intervals.</p>'
+}
+function drawFolds(data,bridge){
+ drawJoint(data,bridge)
+ const box=el('foldResults')
+ if(foldInputs.some(x=>!x.validity.valid)){box.textContent='Check retention percentages and bridge limit.';return}
+ const [a,b,c,transport]=foldInputs.map(x=>x.valueAsNumber)
+ const rows=foldStudy(data,bridge,[a,b,c],transport)
+ const max=Math.max(...rows.map(r=>r.ml))
+ box.innerHTML='<div style="overflow:auto"><table><tr><th>Pitch</th><th>Area ×</th><th>Break-even</th><th>Uptake mL/day¹</th><th>Limit</th><th>mL/month</th></tr>'+
+ rows.map(r=>'<tr><td>'+(r.pitch?r.pitch+' mm':'Flat')+'</td><td>'+r.ratio.toFixed(2)+'</td><td>'+(r.pitch?r.threshold.toFixed(1)+'%':'—')+'</td><td>'+(100*r.uptake).toFixed(2)+'</td><td>'+r.limit+'</td><td><b>'+r.ml.toFixed(1)+'</b></td></tr>').join('')+
+ '</table></div><small>¹ Per productive day, before transport and recovery.</small><p>'+(rows[0].ml>0?'Best modeled gain over flat is '+((max/rows[0].ml-1)*100).toFixed(1)+'%.':'No modeled condensate at these settings.')+'</p>'
+}
+const controls=[['Dew sheet (m²)',2,1000],['Feed (L/m²/day)',.05,20],['Heat rejected (W/m²)',40,1000],['Cooling hours/day',6,24],['Credit still (0 or 1)',1,1]].map(([name,v,max],i)=>{
+ const label=document.createElement('label'),x=document.createElement('input')
+ label.textContent=name;x.type='number';x.min=0;x.max=max;x.step=i===4?1:'any';x.required=true;x.value=v
+ label.append(x);el('bridge').append(label);x.oninput=draw;return x
+})
+function passiveMode(){return el('version').value==='2'}
+function settings(){return passiveMode()?controls.map(x=>x.valueAsNumber):null}
+el('version').onchange=()=>{
+ const enabled=passiveMode()
+ el('manual').hidden=enabled;el('passive').hidden=!enabled
+ rig[2].value=enabled?2:.5
+ for(const i of [8,14])inputs[i].parentElement.hidden=enabled
+ draw()
+}
+timing.onchange=draw
+function hybrid(data){
+ if(rig.some(x=>!x.validity.valid)){balance.textContent='Check collector sizes, tank and draw.';return}
+ if(!data[0]&&data[1]){balance.textContent='Set rain events to zero for a rainless month.';return}
+ const sizes=rig.map(x=>x.valueAsNumber),[sheet,,,cap,demand]=sizes
+ const bridge=settings()
+ const run=s=>simulate(data,s,Number(timing.value),bridge)
+ try{
+  const rows=run(sizes),result=summary(rows,demand)
+  if(bridge){
+   drawFolds(data,bridge)
+   const b=bridgeLimits(data,bridge)
+   const limit=Math.min(b.feed,b.solar,b.cooling)
+   const label=limit===b.feed?'Moisture feed':limit===b.solar?'Solar heat':'Condenser'
+   const dry=b.output*sizes[2]*bridge[4]
+   const fmt=n=>n.toFixed(3)
+   el('limits').innerHTML='<p><b>Still alone · '+fmt(dry)+' L credited in 30 days</b> or '+(100*dry/(30*demand)).toFixed(1)+'% of demand before storage losses. Zero feed gives zero output.</p>'+
+    '<small>'+label+' limits production. Daily limits per m² before recovery are '+fmt(b.feed)+' L from air, '+fmt(b.solar)+' L from heat and '+fmt(b.cooling)+' L from cooling. Feed is an unverified target, held fixed across weather presets.</small>'
+  }
+  const rainData=data.slice();rainData[5]=0
+  const rainOnly=summary(simulate(rainData,[sheet,0,0,cap,demand],Number(timing.value)),demand)
+  const f=x=>x.toFixed(2)
+  balance.innerHTML='<p><b>'+result.days+' / 30 days fully supplied</b> · '+f(result.delivered)+' L delivered · '+f(result.spill)+' L spilled</p>'+
+  '<div class="levels">'+rows.map((r,i)=>'<div title="Day '+(i+1)+' · '+f(r.tank)+' L remaining" style="height:'+100*r.tank/cap+'%;border-color:var(--chart-'+(r.delivered+1e-9<demand?3:2)+',#339899)"></div>').join('')+'</div>'+
+  '<small>Day 1 → 30 · Tank after evening draw, full scale '+cap+' L</small>'+
+  '<p>Fog, dew and sorbent collect '+f(result.extra)+' L. The hybrid delivers '+f(result.delivered-rainOnly.delivered)+' L more than rain alone ('+rainOnly.days+' full days).</p>'
+  ledger.innerHTML='<caption>Litres per day</caption><tr>'+['Day','Rain','Fog','Dew','Still','Spill','Draw','Left'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+Object.values(r).map(v=>'<td>'+f(v)+'</td>').join('')+'</tr>').join('')
+ }catch(e){balance.textContent=e.message}
+}
+function select(b){document.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+function draw(){
+ balance.textContent='';ledger.textContent='';el('limits').textContent='';el('foldResults').textContent='';el('joint').textContent=''
+ if([...inputs,...(passiveMode()?controls:[])].some(x=>!x.parentElement.hidden&&!x.validity.valid)){out.textContent='Enter a valid value in each highlighted field.';return}
+ const data=inputs.map(x=>x.valueAsNumber)
+ if(data[0]>0&&!data[1]){out.textContent='Enter the number of rainfall events.';return}
+ hybrid(data);const y=production(data,settings()),peak=Math.max(...y)||1
+ out.innerHTML=y.map((v,i)=>'<div class="row"><b>'+['Rain','Fog','Dew','Sorbent'][i]+'</b><div class="track"><div class="bar" style="width:'+100*v/peak+'%"></div></div><span>'+v.toFixed(2)+'</span><span>'+(v/30).toFixed(3)+'</span></div>').join('')
+}
+for(const [name,values] of Object.entries(presets)){
+ const b=document.createElement('button');b.textContent=name
+ b.onclick=()=>{values.forEach((v,i)=>inputs[i].value=v);select(b);draw()}
+ document.querySelector('nav').append(b)
+}
+document.querySelector('nav button:last-child').click()
+el('version').onchange()
+</script></body></html>
+
+
+
+
+
+

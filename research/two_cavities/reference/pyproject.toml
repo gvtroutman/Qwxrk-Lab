@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=70.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qwxrk-topology"
+version = "0.1.0"
+description = "Offline polycube reference census and voxel topology benchmark"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+
+[tool.setuptools]
+packages = ["qwxrk_topology"]
+
+[tool.setuptools.package-data]
+qwxrk_topology = ["records/*.csv", "records/*.json"]

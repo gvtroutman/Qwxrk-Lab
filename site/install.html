@@ -1,0 +1,22 @@
+﻿<div class="wrap handbook" id="setup">
+<aside><div class="tag">Desktop lab</div><a href="#download">Download</a><a href="#windows">Windows</a><a href="#unix">macOS and Linux</a><a href="#replay">Replay a project</a><a href="#stop">Stop and resume</a></aside>
+<article id="download"><div class="tag">Local workspace</div><h1>Install qwxrk lab</h1>
+<p>Use the desktop lab to check a saved experiment, run a longer search or work with an AI agent. You’ll need 64-bit Python 3.12 and an internet connection for the first setup.</p>
+<div class="actions"><a class="btn" href="qwxrk-lab.zip" download>Download lab ZIP ↓</a><a href="index.html#projects">Try it in the browser →</a></div>
+<p>Testing this beta? <a href="beta.html">Follow the walkthrough and report your results.</a></p>
+<h2 id="windows">Windows</h2>
+<p>Extract the entire ZIP into a writable folder. Double-click <code>Start.cmd</code> to install dependencies and start two CPU workers. If the dashboard doesn’t open, visit <a href="http://127.0.0.1:8731">127.0.0.1:8731</a> once the terminal shows that address.</p>
+<h2 id="unix">macOS and Linux</h2>
+<p>Extract the ZIP into a writable folder and run this command there. Python must include venv support.</p>
+<pre><code>python3.12 launch.py</code></pre>
+<h2 id="recovery">Check setup or upgrade</h2>
+<p>Add <code>--doctor</code> to inspect setup offline, <code>--verify</code> to install and test without starting the dashboard, or <code>--repair</code> to reinstall core dependencies and test. Windows example: <code>.\Start.cmd --verify</code>.</p>
+<p>For an upgrade, stop the old lab and extract the new ZIP separately. From the new folder use <code>python launch.py --backup ../old-lab/data ../private-backup</code> with the correct old path. Verify the installation, then use <code>python launch.py --restore ../private-backup data</code> with a new destination. Use Python 3.12. Keep backups private and retain the original for rollback. Never copy the virtual environment.</p>
+<h2 id="replay">Replay a project</h2>
+<ol><li>In a <a href="index.html#projects">browser experiment</a>, choose <b>Save .qwxrk</b>. You can also <a href="examples/water.qwxrk" download>download a sample project</a>.</li>
+<li>In the desktop dashboard, open <b>Research desk → Portable projects → Open .qwxrk</b> and select your file.</li>
+<li>Choose <b>Replay locally</b>. Compare the result with the recorded values. Use <a href="evidence.html">evidence history</a> to inspect any differences.</li></ol>
+<h2 id="stop">Stop and resume</h2>
+<p>Closing the tab leaves workers running. Press <code>Ctrl+C</code> in the terminal to stop. Restart in the same folder to resume. Run only one coordinator per data directory and back up the directory while stopped.</p>
+<p>The computation runs locally. Background literature searches can contact public services. Review the <a href="agents.html">agent settings</a> before enabling extra tools.</p>
+</article></div>

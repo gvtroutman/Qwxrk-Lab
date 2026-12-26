@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite Qwxrk Lab and identify the exact version or commit used. Cite datasets separately."
+title: Qwxrk Lab
+type: software
+authors:
+  - name: Qwxrk Lab contributors
+version: 0.7.0-beta.9
+repository-code: "https://github.com/gvtroutman/Qwxrk-Lab"
+url: "https://lab.qwxrk.com"
+license: MIT
