@@ -1,11 +1,12 @@
 ﻿from pathlib import Path
 from playwright.sync_api import sync_playwright
-import sys, mimetypes
+import json, sys, mimetypes
 from urllib.parse import urlparse
 root=Path(__file__).parent/'public'
 sys.path.insert(0,str(root.parents[1]))
 import qwxrk
 registry=qwxrk.builtins()
+studies=json.loads((root/'studies.json').read_bytes())
 with sync_playwright() as pw:
     with pw.chromium.launch() as browser:
         for width in (1320,375):
@@ -82,7 +83,7 @@ with sync_playwright() as pw:
             assert 'Check the missing cycle' in download.value.path().read_text(encoding='utf8')
             page.click('#workNew')
             check('explore')
-            assert page.locator('#studyTiles button').count()==21
+            assert page.locator('#studyTiles button').count()==len(studies)
             page.click('#interactiveOnly')
             assert page.locator('#studyTiles button').count()==3
             page.click('#interactiveOnly')

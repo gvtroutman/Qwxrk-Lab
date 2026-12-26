@@ -34,6 +34,7 @@ window.publicLab=(()=>{
    case 'paired@1':return 'Mean B minus A was '+r.mean_change+' '+r.unit+' across '+r.pairs+' pairs. B was higher in '+r.higher+'.'
    case 'forecast@1':return 'Median difference '+r.primary.difference+' ppm. The bootstrap range ('+r.matched.percentiles.join(' to ')+' ppm) includes zero.'
    case 'sector@1':return 'Sector 4 median dip '+r[4].predicted.median_ppm+' ppm compared with '+r[4].control.median_ppm+' ppm at the shifted times.'
+   case 'holdout@1':return 'Insufficient coverage. '+r.eligible+' of the three required cycles could be ranked in Sector 11.'
    case 'catchment@1':return 'The model tested '+r.candidates+' layouts and selected inward rows '+r.inward_rows_from_top.join(', ')+'.'
    case 'ribs@1':return 'Modeled gain per volume changed from '+r['0.08'].gain_pct+'% to '+r['0.24'].gain_pct+'% as conductance increased.'
   }
@@ -54,6 +55,10 @@ window.publicLab=(()=>{
    card.firstChild.insertAdjacentHTML('afterend','<svg width="100%" height="62" viewBox="0 0 100 40" aria-hidden="true"><path d="'+d+'" stroke="#b7a7ff" stroke-width="'+(key==='grid'?5:1.7)+'" stroke-linecap="round" fill="none"/></svg>')
    $('browserStudies').append(card)
   }
+  $('browserStudies').nextElementSibling.insertAdjacentHTML('afterend','<div class="row"><h2>Check our work</h2><a href="/findings">All findings →</a></div><div class="tiles" id="takePart"></div>')
+  $('takePart').append(
+   tile('Take part','Check a finding yourself','Work out one number and decide if we got it right. About 10 minutes →',()=>location.assign('/take-part')),
+   tile('Findings','See what we know so far','Results sorted by evidence, including the ones that failed →',()=>location.assign('/findings')))
   $('workExplore').insertAdjacentHTML('afterbegin','<div class="tools"><a href="/experiments">Run a browser experiment →</a><button id="interactiveOnly">Show interactive studies</button></div>')
   $('interactiveOnly').onclick=()=>{
    $('studyGroup').value=''

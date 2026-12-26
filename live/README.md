@@ -22,3 +22,6 @@ The Playwright check uses staged assets and reads the existing public feed. Afte
     python check_public.py --live
 
 Wrangler retains the deployed LAB_KEY secret. The matching local file is ~/.cloudflared/field-lab.key. For relay changes, restart the FieldLabLive scheduled task. To take the live feed offline, stop that task. The coordinator runs independently.
+
+## Taking part
+community.py generates /take-part and /findings from the study code. The build stops if a result no longer supports the wording on the page. Edit the text there, take-part.js for the steps and community.css for the styles. After building, run python live/check_community.py. Contributors are listed only with their consent. The first-tester plan is in COHORT.md.

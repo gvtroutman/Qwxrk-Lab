@@ -20,6 +20,8 @@ import experiment_library
 assets = ['index.html', 'comparison.js', 'citizen.js', 'desk.js', 'discovery.js',
           'workshop.js', 'welcome.js', 'workspace.js']
 extras = {'observatory.js','studies.json','experiments.html','experiment.css','experiment.js','inputs.js'}
+import community
+extras.update(community.ASSETS)
 unexpected = {p.name for p in out.iterdir()} - set(assets) - extras
 if unexpected:
     raise ValueError(f"Unexpected public assets: {unexpected}")
@@ -41,7 +43,7 @@ if set(runnable) != {'rain','grid','transit'}:
     raise ValueError("Missing browser experiment")
 site = base.parent/'site'
 (out/'inputs.js').write_text('const studies='+json.dumps(runnable)+';\nconst parents='+json.dumps(parents)+';\n',encoding='utf8')
-(out/'experiment.css').write_bytes((site/'style.css').read_bytes())
+(out/'experiment.css').write_bytes((site/'style.css').read_bytes()+b'\n@media(max-width:360px){nav{gap:4px;font-size:13px}}\n')
 source = (site/'app.js').read_text(encoding='utf8')
 change("byId('protocol').href='guides.html#'+key", "byId('protocol').href='/#work/research/'+key")
 change("location.replace(id==='setup'?'install.html':'guides.html')", "location.replace('/#work/explore')")
@@ -49,7 +51,7 @@ change("location.replace(id==='setup'?'install.html':'guides.html')", "location.
 source = (site/'index.html').read_text(encoding='utf8')
 change('href="style.css"', 'href="/experiment.css"')
 change('href="index.html"', 'href="/"')
-source = source[:source.index('<nav ')] + '<nav aria-label="Main"><a href="/">Observatory</a><a href="/#work/explore">Explore</a><a href="#projects">Experiments</a></nav>\n' + source[source.index('<a class="github"'):]
+source = source[:source.index('<nav ')] + '<nav aria-label="Main"><a href="/">Observatory</a><a href="#projects">Experiments</a><a href="/findings">Findings</a><a href="/take-part">Take part</a></nav>\n' + source[source.index('<a class="github"'):]
 change('<a href="install.html" class="btn clear">Get the lab <span>→</span></a>', '<a href="/#work/explore" class="btn clear">All studies →</a>')
 source = source[:source.index('<a href="library.html"')] + '<a href="/#work/explore">Study library →</a></div></div>\n' + source[source.index('<div class="cards">'):]
 source = source[:source.index('<section class="next">')] + '''<section id="replay" class="next"><div class="wrap">
@@ -68,6 +70,7 @@ how.onclick=()=>{handoff.hidden=!handoff.hidden;how.setAttribute('aria-expanded'
 if re.search(r'\.zip|href="[^"]+\.html',source):
     raise ValueError('Unexpected public download or offline navigation link')
 (out/'experiments.html').write_text(source,encoding='utf8')
+community.build(out, source)
 (out/'studies.json').write_text(json.dumps(studies, ensure_ascii=False), encoding='utf8')
 (out/'observatory.js').write_bytes((base/'observatory.js').read_bytes())
 for name in assets:
