@@ -105,6 +105,21 @@ def walkthrough(b, width):
     p.close()
 
 
+def early_click(browser):
+    """A study chosen before the project tools load must still open."""
+    page = browser.new_page()
+    page.set_default_timeout(8000)
+    held = []
+    page.route("**/project-templates", lambda route: held.append(route))
+    page.goto(f"http://127.0.0.1:{f.port}/")
+    page.click("#tryForecast:enabled")
+    assert page.is_disabled("#pOpen") and page.get_attribute("body", "data-space") == "home"
+    held[0].continue_()
+    page.wait_for_selector("body[data-space=research]")
+    page.close()
+    print("Early study click opened after loading", flush=True)
+
+
 def import_measurements(browser, width, paste):
     page = browser.new_page(viewport={"width": width, "height": 840})
     page.set_default_timeout(8000)
@@ -450,6 +465,7 @@ def main():
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 with pw.chromium.launch() as browser:
+                    early_click(browser)
                     first_studies(browser)
                     participation(browser)
                     physical(browser)

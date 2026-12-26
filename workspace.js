@@ -308,9 +308,18 @@
    }))
   }
  }
+ // Project tools load separately. Open a study chosen before then once they are ready.
+ let toolsLoaded=!desktop||!$('pOpen').disabled,waiting
+ if(!toolsLoaded)new MutationObserver((_,observer)=>{
+  if($('pOpen').disabled)return
+  observer.disconnect()
+  toolsLoaded=true
+  if(waiting)window.inspectStudy(waiting)
+ }).observe($('pOpen'),{attributes:true,attributeFilter:['disabled']})
  function inspect(entry){
   if(window.publicLab)return window.publicLab.open(entry)
   if(!$('pOpen').disabled)window.inspectStudy(entry)
+  else if(!toolsLoaded)waiting=entry
  }
  function source(plugin){
   const method=plugin.split('@')[0]
