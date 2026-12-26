@@ -1,0 +1,68 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Polycube census | Qwxrk Lab</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f5f4ef;color:#173830;font:15px system-ui;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto;padding:32px 4%}header,nav,.line{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+h1{font:normal clamp(32px,5vw,60px) Georgia;margin:12px 0 20px;letter-spacing:-.045em}h2{font:normal 26px Georgia;margin:0 0 12px}
+small,label{font:bold 11px system-ui;letter-spacing:.09em;text-transform:uppercase}p{line-height:1.55;color:#4d635e}
+nav{justify-content:start;padding:18px 0;border-block:1px solid #c5d1cb}
+select,button{display:block;margin-top:7px;padding:9px 14px;background:white;color:inherit;border:1px solid #b2c1ba;border-radius:5px;font:15px system-ui}
+select,button,tr[data-id]{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.metrics,.grid{display:grid;gap:16px;margin:20px 0}.metrics{grid-template-columns:2fr 1fr 1fr}.grid{grid-template-columns:1fr 1.1fr}
+section{background:white;border:1px solid #dce1dc;padding:20px;border-radius:10px;min-width:0}
+.metrics section:first-child{background:#164f43;color:white}strong{display:block;font:normal clamp(21px,3vw,36px) Georgia;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid #e4eae6}th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:#52645d}tr.active{background:#d8ede3}tr[data-id]:hover{background:#eff6ed}tr button{background:none;margin:0;padding:0;border:0;color:#135c47;font-weight:bold}
+.scroll{overflow:auto;max-height:620px}#slices{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0;justify-content:center;background:#fafaf7;border-radius:6px}
+figure{margin:0;text-align:center}figcaption{font-size:12px;margin-bottom:4px}i{width:11px;height:11px;display:inline-block;margin-right:5px;border-radius:2px}
+code{overflow-wrap:anywhere}footer{border-top:1px solid #ccd4ce;padding-top:16px;color:#52645d;line-height:1.6}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metrics section:first-child{grid-column:span 2}.scroll{max-height:320px}main{padding:20px 3%}section{padding:14px}}
+</style>
+<main><header><small>Qwxrk Lab &nbsp; / &nbsp; Discrete geometry</small><small>Local results · Pending independent verification</small></header>
+<h1>Polycube cavity census</h1>
+<nav><label>Cavities<select id="holes"><option>2</option><option>3</option></select></label><label>Solid cells<select id="size"></select></label>
+<label>Cavity volumes<select id="volume"></select></label>
+<label>Counting convention<select id="metric"><option value="fixed">Fixed</option><option value="one_sided">One-sided</option><option value="free">Free</option><option value="achiral_free">Achiral free</option><option value="chiral_pairs">Chiral pairs</option></select></label></nav>
+<div class="metrics"><section><small id="title"></small><strong id="total"></strong></section><section><small>Geometries present</small><strong id="ng"></strong></section><section><small>Solid cells</small><strong id="nc"></strong></section></div>
+<div class="grid"><section><h2>Cavity arrangements</h2><p>Choose a row to inspect its geometry. Each arrangement includes all orientations.</p>
+<div class="scroll"><table><thead><tr><th>Layout</th><th>Volumes</th><th>Count</th></tr></thead><tbody id="list"></tbody></table></div></section>
+<section><h2 id="name"></h2><div id="info"></div><h3>Solid symmetry</h3><table><thead><tr><th>Full order</th><th>Proper order</th><th>Count</th></tr></thead><tbody id="sym"></tbody></table>
+<p>Order counts the transformations preserving the solid, including identity. Proper order counts rotations only.</p>
+<div class="line"><h2>Smallest example</h2><button id="open">Open a cavity</button></div>
+<p id="caption"></p><div id="slices"></div><p id="legend"></p>
+<details><summary>Voxel coordinates</summary><p><code id="coords"></code></p></details></section></div>
+<footer>Cells connect across faces. A cavity is a finite connected region of empty cells. Fixed counts identify translations. One-sided counts also identify rotations. Free counts also identify mirror images. Achiral solids coincide with their mirror under rotation and translation. Chiral pairs count the remaining mirror pairs once each. The search found no four-cavity solids through 24 cells.</footer></main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), num=x=>x.toLocaleString('en-US'), set=(id,x)=>$(id).textContent=x;
+let selected,opened=false;
+function options(id,values){const old=$(id).value;$(id).innerHTML=values.map(v=>'<option>'+v+'</option>').join('');$(id).value=values.map(String).includes(old)?old:values[0]}
+function render(){
+ const h=+$('holes').value,k=$('metric').value;
+ options('size',[...new Set(data.layouts.filter(r=>r.cavities===h).map(r=>r.cells))].sort((a,b)=>b-a));
+ const n=+$('size').value, all=data.layouts.filter(r=>r.cells===n&&r.cavities===h);
+ options('volume',['All',...new Set(all.map(x=>x.volumes).sort())]);
+ const rows=all.filter(r=>$('volume').value==='All'||r.volumes===$('volume').value).sort((a,b)=>b[k]-a[k]);
+ if(!rows.some(r=>r.geometry_id===selected))selected=rows[0].geometry_id;
+ set('title',$('metric').selectedOptions[0].text+' count');set('total',num(rows.reduce((s,r)=>s+r[k],0)));set('ng',rows.filter(r=>r[k]>0).length);set('nc',n);
+ $('list').innerHTML=rows.map(r=>'<tr data-id="'+r.geometry_id+'" class="'+(r.geometry_id===selected?'active':'')+'"><td><button>'+r.geometry_id+'</button></td><td>'+r.volumes+'</td><td>'+num(r[k])+'</td></tr>').join('');
+ const g=data.geometry.find(r=>r.geometry_id===selected);
+ set('name',selected+' · '+g.volumes);$('info').innerHTML='<p>'+g.orientations+' orientations · '+g.walls+' required wall cells<br>Minimum face-step distances between cavity pairs: '+JSON.parse(g.distances).join(', ')+'</p>';
+ $('sym').innerHTML=data.symmetry.filter(r=>r.geometry_id===selected&&r.cells===n).map(r=>'<tr><td>'+r.order_full+'</td><td>'+r.order_proper+'</td><td>'+num(r[k])+'</td></tr>').join('');
+ draw()
+}
+function draw(){
+ const t=data.tests[selected+(opened?'-opened':'')],colors=['#d97728','#1483c4','#ac5083'];
+ $('open').disabled=!data.tests[selected+'-opened'];set('open',opened?'Restore wall':'Open a cavity');
+ set('caption',t.solid.length+' solid cells and '+t.cavities.length+' cavities. '+(opened?'One wall cell removed for testing.':'This example shows the first size for this layout.')+' Slices share x and y coordinates.');
+ const pixels=new Map(t.solid.map(p=>[p.join(),'#214b40']));t.cavities.forEach((a,i)=>a.forEach(p=>pixels.set(p.join(),colors[i])));
+ const axes=[0,1,2].map(i=>t.solid.map(p=>p[i])),lo=axes.map(a=>Math.min(...a)),hi=axes.map(a=>Math.max(...a));
+ let html='';for(let z=lo[2];z<=hi[2];z++){
+ html+='<figure><figcaption>z = '+z+'</figcaption><svg width="'+(hi[0]-lo[0]+1)*16+'" height="'+(hi[1]-lo[1]+1)*16+'">';
+ for(let y=hi[1];y>=lo[1];y--)for(let x=lo[0];x<=hi[0];x++)html+='<rect rx="2" x="'+(x-lo[0])*16+'" y="'+(hi[1]-y)*16+'" width="15" height="15" fill="'+(pixels.get([x,y,z].join())||'#e5e8e3')+'"><title>'+[x,y,z].join(', ')+'</title></rect>';
+ html+='</svg></figure>'}
+ $('slices').innerHTML=html;$('legend').innerHTML='<i style="background:#214b40"></i>Solid &nbsp; <i style="background:#e5e8e3"></i>Exterior &nbsp; '+t.cavities.map((a,i)=>'<i style="background:'+colors[i]+'"></i>Air '+(i+1)).join(' &nbsp; ');set('coords',JSON.stringify(t))
+}
+$('list').onclick=e=>{const r=e.target.closest('tr');if(r){selected=r.dataset.id;opened=false;render()}};
+$('open').onclick=()=>{opened=!opened;draw()};
+document.querySelectorAll('select').forEach(el=>el.onchange=()=>{opened=false;render()});render()
+</script></html>
