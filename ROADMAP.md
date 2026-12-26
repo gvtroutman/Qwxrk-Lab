@@ -1,23 +1,34 @@
-# qwxrk lab roadmap | 0.7.0-beta.9
+# qwxrk lab roadmap | 0.7.0-beta.10
 
-26 December 2026 | Proposed public beta | Local evaluation only
+26 December 2026 | Public beta
 
 The desktop app can inspect and replay portable experiments, compare measurements and preserve conflicting results. Physical performance, outside adoption and support for additional operating systems require more evidence. See the [participation guide](PARTICIPATE.md) for ways to check the work.
 
 ## What comes next
 
-| Weeks | Priority | Evidence for review |
+| Weeks | Focus | Done when |
 | --- | --- | --- |
-| 66-67 | Prepare the beta | Repeatable builds, verified recovery, dependency review and native platform results |
-| 68-69 | First experiment | Timed, unassisted saves with failures and accessibility issues recorded |
-| 70-71 | Independent validation | Two measured engineering comparisons and an unused TESS sector |
-| 72-73 | Research assistant | Auditable supervised investigations and documented stop decisions |
-| 74-75 | Community | Consented external reviews, reproductions and repeat visits |
-| 76-77 | Academic preparation | Software paper, citation and archive review, evidence-bounded study draft |
-| 78 | Release review | Decide on 1.0, a release candidate or continued beta |
+| 79-80 | Invite the first five testers | Five people have tried it and their obstacles are listed |
+| 81-82 | Fix what stopped them, then invite five more | The most common obstacle no longer stops anyone |
+| 83-85 | Measure the fins or the rain channels | Real readings are recorded, whatever they show |
+| 86-87 | Ask for outside checks of the cavity counts and one flagship study | Two requests answered |
+| 88-90 | Review the code by module | A record of what a person checked |
+| 91 | Reassess 1.0 | A new dated decision |
 
-## Release criteria
+New research fields, workspaces and redesigns wait until testers respond.
 
-Track native Windows, Linux and macOS checks separately from wheel availability. Target 25 independent testers, 15 completed experiments, 10 returning researchers, five reproductions, three external reviews, three external code contributors, three flagship packages, two physical validations and 35 replayable examples. Measure first save against five minutes. Resolve critical security findings and review remaining advisories before distribution.
+## What version 1.0 requires
 
-These are goals. Record the denominator, tested version, evidence source and missing observations at each review. No participation or publication is implied. See the [release procedure](RELEASE.md) for technical checks and decision ownership.
+Every item must be met. These replaced a longer list on 26 December 2026.
+
+- 10 outside testers, with at least 8 finishing a first experiment without help
+- 5 of them returning for a second session
+- 2 independent reproductions
+- 1 outside review of a study's method
+- 1 physical study with real measurements
+- A security review by someone other than the author
+- 60 days of public beta with no lost data or silently wrong result
+
+Longer-term goals are 25 testers, 10 returning researchers, five reproductions, three outside reviews, three outside code contributors, two physical studies and 35 replayable examples.
+
+At each review, record the tested version, the evidence and what is missing. See the [release procedure](RELEASE.md) for technical checks and who decides.

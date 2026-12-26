@@ -7,7 +7,7 @@ See the [release roadmap](ROADMAP.md) and [upgrade guide](YEAR-ONE.md). Run `pyt
 After building and reviewing both ZIPs, run `python tools/freeze_source.py`. This creates an independent Git history in a temporary directory using only the checked desktop files plus Git checkout settings. The resulting bundle is private. It omits development history and does not update the development branch. Record the printed commit and a separate checksum for the bundle.
 
 ~~~sh
-git clone -b main dist/beta/qwxrk-source-0.7.0-beta.9.bundle clean-lab
+git clone -b main dist/beta/qwxrk-source-0.7.0-beta.10.bundle clean-lab
 cd clean-lab
 python tools/freeze_source.py --check
 python launch.py --verify

@@ -9,15 +9,23 @@
 
 Qwxrk Lab is a research and development (R&D) foundation. We build open-source tools so researchers can share experiments and check each other's results.
 
-See the [year-one release notes and migration guide](YEAR-ONE.md) before upgrading a working installation.
+## Get started
+
+1. Install [Python 3.12](https://www.python.org/downloads/) (64-bit) if you don't have it.
+2. [Download the lab](https://github.com/gvtroutman/Qwxrk-Lab/releases/tag/v0.7.0-beta.10) and extract the ZIP into a new folder.
+3. **Windows:** double-click **Start.cmd**. **Mac or Linux:** open a terminal in the folder and run `python3.12 launch.py`.
+
+The first start needs the internet and takes a few minutes. The lab then opens in your browser and runs on your computer. Choose **First experiment** to begin. To check one of our findings without installing anything, [use the website](https://lab.qwxrk.com/take-part).
+
+This is a public beta, so keep backups. Upgrading? Read the [release notes and migration guide](YEAR-ONE.md) first.
 
 **Join a study.** Open **Explore → Research questions and reproduction challenges** or open [the offline board](community.html) from the extracted package. Try the [university lab exercise](LAB-CLASS.md), [propose a study](COMMUNITY.md#research-questions-and-review) or cite the software with [CFF](CITATION.cff) or [BibTeX](CITATION.bib).
 
-**Release status** — local beta. Explore the [roadmap and governance](COMMUNITY.md), [security reporting process](SECURITY.md) and [release checklist](RELEASE.md).
+**Release status** — public beta. Explore the [roadmap and governance](COMMUNITY.md), [security reporting process](SECURITY.md) and [release checklist](RELEASE.md).
 
 **Usability testing** — open pilot.html from the extracted website for a timed task. The [pilot guide](PILOT.md) includes recruitment drafts, review prompts and instructions for analyzing voluntary returns.
 
-**Build an extension** with the [plugin developer kit](EXTENDING.md), try the [Jupyter walkthrough](first_study.ipynb) or pick a [first contribution](CONTRIBUTING.md). The Research desk's **Experiment library** groups 21 replayable projects across five disciplines.
+**Build an extension** with the [plugin developer kit](EXTENDING.md), try the [Jupyter walkthrough](first_study.ipynb) or pick a [first contribution](CONTRIBUTING.md). The Research desk's **Experiment library** groups 22 replayable projects across five disciplines.
 
 Run experiments on your own computer, check someone else's calculation and share evidence that another researcher can inspect. The dashboard starts with two CPU workers. No account, AI model or subscription is required.
 
