@@ -16,6 +16,7 @@ import sensitivity
 import questions
 import replication
 import thermal_pilot
+import physical_study
 import freeform
 import missions
 import voxel_lab
@@ -270,6 +271,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid():return self.send_error(403)
         if self.path=='/':
             return self.send((ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+        if self.path=='/physical':
+            return self.send((ROOT/'physical.html').read_bytes(),'text/html; charset=utf-8')
         if self.path.startswith('/thermal'):
             asset=thermal_pilot.asset(self.path)
             if asset:return self.send(*asset)
@@ -391,6 +394,16 @@ class Handler(BaseHTTPRequestHandler):
         return not origin or origin=='http://'+self.headers['Host']
     def do_POST(self):
         if not self.valid() or self.headers.get('Content-Type')!='application/json' or not self.valid_origin():return self.send_error(403)
+        if self.path=='/physical':
+            if not self.headers.get('Origin'):return self.send_error(403)
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                if not 0<size<=256000:return self.send_error(413)
+                return self.send(physical_study.request(json.loads(self.rfile.read(size))))
+            except ValueError as exc:
+                return self.send(dict(error=str(exc)))
+            except (KeyError, TypeError, AttributeError, IndexError, OverflowError, RecursionError, physical_study.csv.Error):
+                return self.send(dict(error='Check the plan, numeric readings and file format.'))
         booking=self.path.startswith('/project-record/')
         browsing=self.path in ('/project-books','/project-book','/project-note','/project-package','/project-manuscript','/project-cycle')
         if booking or browsing or self.path in ('/project-plan','/project-inspect','/project-run','/project-review','/project-peer','/project-kit','/project-history','/project-import'):

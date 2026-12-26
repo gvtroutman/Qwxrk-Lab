@@ -293,6 +293,10 @@
  }
  $('searchStudies').oninput=$('studyGroup').onchange=filter
  if(!window.publicLab){
+  const physical=document.createElement('button')
+  physical.textContent='Physical experiments ↗'
+  physical.onclick=()=>window.open('/physical','_blank','noopener')
+  $('workOverview').before(physical)
   const board=document.createElement('a')
   board.href='/community.html'
   board.target='_blank'

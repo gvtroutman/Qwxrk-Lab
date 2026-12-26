@@ -10,6 +10,17 @@ Run `python discovery_kits.py` in the lab environment to create three standalone
 * [Rain capture](research/discovery/water.md) tests a three-lane outlet under four additional rain intensities.
 * [TESS timing](research/discovery/astronomy.md) tests whether a known signal repeats consistently across observed cycles. It preserves a failed prediction.
 
+## Test a prediction on the bench
+
+From desktop Home choose **Physical experiments**. Use a single target condition per plan. Inspect the frozen geometry arrays before making measurements. Thermal entries are column heights in equal grid units. Water entries are horizontal steps per row, repeated for ten rows. Specify the physical scale, material, fixture, target exposure, stabilization or collection interval and how readings are averaged. The comparison uses the discovery screen's predicted gain and 5% relative thermal or five percentage point water threshold. These are dimensionless model comparisons. No conversion from simulated rainfall or conductance to a physical setting has been established.
+
+1. Enter each instrument ID, calibration date, reference and check result. Supply the signed additive correction and a residual absolute error bound in the channel units. Use calibrated net heating power after losses, tared water masses and comparable steady or time-integrated readings. Freeze and save the JSON before collecting data. Retain a separate copy for review.
+2. Download the randomized six-pair template. Fill it from the sensor log, preserving the header and row order. Each row is a summary of one trial. Keep original time series separately. Record a failure reason on any unusable row. Preserve unsuccessful runs. For a stopped experiment, mark remaining rows as unattempted and explain why. A mismatch in exposure or environment excludes the pair and leaves the verdict incomplete.
+3. Save evidence JSON with the readings, failure log and results. Replay the file on the page or run `python physical_study.py evidence.json`. The mean of the individual worst-case gain intervals reflects the supplied measurement bounds. It does not cover model error or sampling uncertainty. Matching limits use corrected point readings. Pair standard deviation describes scatter across runs.
+4. For replication, give a second team the same procedure and condition ID. Load the complete original evidence under **Optional first-run evidence** before freezing their plan. The correction is the first mean gain minus the original prediction. Test that fixed correction on fresh measurements and compare absolute residuals. Keep both files. Exact reuse of the training table is rejected, but team labels and file checks cannot establish independence, authenticity or collection time. Inspect the records and raw logs before claiming replication.
+
+Files can contain identifying instrument or team details. The local page does not archive them automatically. Synthetic examples used by tests supply no physical evidence.
+
 ## Guided first experiment
 
 1. In **Research desk → Portable projects**, select **New research project**. Choose water collection, astronomy, mathematics, geometry, engineering or field trials.

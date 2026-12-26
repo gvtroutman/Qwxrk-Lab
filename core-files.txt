@@ -64,11 +64,16 @@ dataset_import.py
 desk.js
 desk.py
 director.py
+adversarial.py
+test_adversarial.py
 execution_checks.py
 test_execution_checks.py
 test_director.py
 discovery.js
 discovery_protocol.json
+physical.html
+physical_study.py
+test_physical_study.py
 discovery_replay.py
 discovery_kits.py
 test_discovery_kits.py

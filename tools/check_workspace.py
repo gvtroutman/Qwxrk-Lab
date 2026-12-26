@@ -222,6 +222,37 @@ def assistant(browser):
         page.close()
 
 
+def physical(browser):
+    from test_physical_study import sample
+    page = browser.new_page(viewport={"width": 375, "height": 840})
+    page.set_default_timeout(15000)
+    page.goto(f"http://127.0.0.1:{f.port}/physical")
+    page.select_option("#study", "water")
+    for key in ("team", "condition", "fixture"):
+        page.fill("#"+key, "Synthetic fixture")
+    for box in page.locator(".sensor").all():
+        for field, value in zip(box.locator("input").all(), ["test", "mock", "2025-01-01", "0", ".01"]):
+            field.fill(value)
+    page.click("#setup button")
+    with page.expect_download() as download:
+        page.click("#save")
+    plan = json.loads(download.value.path().read_bytes())
+    page.reload()
+    page.set_input_files("#load", download.value.path())
+    page.wait_for_selector("#plan:visible")
+    page.set_input_files("#raw", dict(name="fixture.csv", mimeType="text/csv", buffer=sample(plan).encode()))
+    page.click("#run")
+    page.wait_for_selector("#decision:has-text('6 / 6')")
+    with page.expect_download() as saved:
+        page.click("#export")
+    page.reload()
+    page.set_input_files("#replay", saved.value.path())
+    page.wait_for_selector("#summary:has-text('10.00 percentage points')")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.close()
+    print("Physical plan, sensor import and evidence replay passed", flush=True)
+
+
 def main():
     with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         root = Path(folder)
@@ -237,6 +268,7 @@ def main():
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 with pw.chromium.launch() as browser:
+                    physical(browser)
                     assistant(browser)
                     import_measurements(browser, 320, True)
                     import_measurements(browser, 1320, False)
