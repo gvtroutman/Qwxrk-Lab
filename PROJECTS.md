@@ -76,12 +76,18 @@ For paired studies, compare the mean, median and sample standard deviation of B 
 
 Read the [privacy and retention guide](EVIDENCE.md) before working with sensitive observations.
 
-## Run an autonomous research cycle
+## Run a supervised research cycle
 
 1. Record a **Water collection** study or **Field trials** study with at least two sites. Find **Research cycle** in its notebook. The baseline is the most recent recorded project. Each cycle gets its own local notebook containing the full data.
 2. Set a budget of 2–12 runs including the baseline. **Check baseline** replays the result and pauses for review. **Approve next run** authorizes one follow-up. **Approve full cycle** or **Approve remaining runs** lets the browser request one experiment at a time until a stopping condition is met.
 3. **Stop cycle** ends the study after any in-flight calculation. Closing the tab prevents further scheduling. Resume the cycle notebook to review pending work and approve the next step. A changed notebook requires a fresh review.
 4. Read the final decision and checked results near the end of the notebook. The editor shows the last experiment, which may differ from the best one. Download **Research ZIP** for individual replay files and receipts.
+
+Open **Evidence and decision** to inspect the assumption, competing explanation, proposed test, decision rule and limits. For water collection the score estimates expected information gain in bits assuming equally likely remaining thresholds, including an unreachable target when possible. For field trials the ranking measures influence. It gives no probability of replication.
+
+Before each follow-up the assistant checks the latest 100 entries outside this notebook for identical inputs, method, plugin and requirements. Failed runs, mismatches, conflicting output hashes or unavailable history pause automatic approval. Review the cited project hashes, then stop or explain the retry and approve one run. A newly detected conflict pauses before spending a run. This window can miss older work.
+
+**Decision rationale** records up to 600 characters with the next action, including a manual stop. The Research ZIP contains the full data and notes. Review them before sharing. In entries.json, each cycle.decision records the action, rationale, baseline hash, run hash when available, proposed input hash, recent references and explanation. The surrounding cycle records the budget, trials, approval mode and outcome.
 
 **Water collection.** Choose a target percentage. The lab uses binary search over integer capacities from 5 through 50. For fixed routing, extra capacity cannot reduce flow at any outlet. A second implementation follows each channel and checks capture rounded to 0.01 percentage points. The baseline design reaches 60% at capacity 31. Try a smaller budget to see an unresolved search.
 

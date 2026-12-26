@@ -71,6 +71,9 @@
  <label id="cRain">Target capture (%)<input id="cTarget" type="number" min="0.01" max="100" step="0.01" value="60"></label>
  </div>
  <p id="cProgress" role="status"></p>
+ <details id="cReasoning" hidden><summary>Evidence and decision</summary><dl id="cReasons"></dl></details>
+ <p id="cWarning" role="status" hidden></p>
+ <label id="cNote">Decision rationale<input id="cRationale" maxlength="600" placeholder="Optional · saved with this decision"></label>
  <div class="p-actions"><button id="cStep" class="primary">Check baseline</button>
  <button id="cAuto">Approve remaining runs</button><button id="cStop">Stop cycle</button></div>
  </div>
@@ -161,6 +164,7 @@
  }
  function clearBook(){
   book=report=null
+  $('cRationale').value=''
   $('pBook').hidden=true
   $('pPages').srcdoc=''
   $('pEntry').value=''
@@ -200,6 +204,7 @@
   const data=await request(JSON.stringify({book:key}),'book')
   const info=await request(data.file,'inspect')
   display(JSON.parse(info.file),info)
+  if(book!==key)$('cRationale').value=''
   book=key
   pages(data)
  }
@@ -226,9 +231,23 @@
    ...state.trials.map(([x,y])=>rain?'Capacity '+x+' → '+(y/100).toFixed(2)+'%':
     (x===null?'All sites':'Without '+x)+' → '+Number(y.toPrecision(6))+' '+base.inputs.unit),
    state.message].join('\n'):''
-  $('cStep').textContent=state?'Approve next run':'Check baseline'
+  const decision=state?.decision
+  $('cReasoning').hidden=!decision
+  $('cReasons').replaceChildren()
+  for(const [label,value] of decision?.explanation||[]){
+   const term=document.createElement('dt'),detail=document.createElement('dd')
+   term.textContent=label
+   detail.textContent=value
+   detail.style.overflowWrap='anywhere'
+   $('cReasons').append(term,detail)
+  }
+  $('cWarning').hidden=!decision?.review
+  $('cWarning').textContent=decision?.review?decision.prior.warning+' Explain why to retry or stop the cycle.':''
+  $('cNote').hidden=!!state?.done
+  $('cStep').textContent=decision?.review?'Approve reviewed run':state?'Approve next run':'Check baseline'
   $('cAuto').textContent=state?'Approve remaining runs':'Approve full cycle'
-  $('cStep').hidden=$('cAuto').hidden=!!state?.done
+  $('cStep').hidden=!!state?.done
+  $('cAuto').hidden=!!state?.done||!!decision?.review
   $('cStop').hidden=!state||state.done
   window.labSpace?.sync()
  }
@@ -245,13 +264,14 @@
   $('cStop').disabled=false
   try{
    while(true){
-    const result=await request(JSON.stringify({book:key,version,action,automatic,
+    const result=await request(JSON.stringify({book:key,version,action,automatic,rationale:$('cRationale').value,
      budget:Number($('cBudget').value),target:Math.round(Number($('cTarget').value)*100)}),'cycle')
+    $('cRationale').value=''
     key=result.book
     version=result.version
     cycleView({...report,cycle:result.cycle})
     window.labSpace?.progress('Research cycle · '+result.cycle.used+' of '+result.cycle.budget+' runs. Open Notebook for details.')
-    if(result.cycle.done)break
+    if(result.cycle.done||result.cycle.decision?.review&&!stopping)break
     if(automatic)await new Promise(resolve=>setTimeout(resolve,350))
     if(!automatic&&!stopping)break
     action=stopping?'stop':'next'
@@ -400,7 +420,7 @@
   $('pStatus').classList.toggle('warn',warn)
  }
  function controls(){
-  for(const id of ['cStep','cAuto','cStop','cBudget','cTarget'])$(id).disabled=busy
+  for(const id of ['cStep','cAuto','cStop','cBudget','cTarget','cRationale'])$(id).disabled=busy
   $('pNew').disabled=$('pGuide').disabled=busy||!templates.length
   $('pImport').disabled=busy||!$('gPaired')
   $('pAssistant').disabled=$('pGuide').disabled

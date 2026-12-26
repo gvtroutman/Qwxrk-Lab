@@ -136,6 +136,9 @@ const projectGuide = (()=>{
     return el
    }
    for(const error of b.errors)line('p',error)
+   line('strong','What this method can establish')
+   line('p',b.scope)
+   line('p','Your prediction is a hypothesis. Library examples and paper titles are context. Independent replication requires separate evidence.')
    line('strong','Prior runs with identical inputs and method')
    line('p',b.count?b.count+' recorded. Latest entries shown below.':'No matches found in the available recent entries.')
    for(const r of b.runs)line('p',r.date+' · '+r.status+' · '+r.ref.slice(0,12))
@@ -330,7 +333,7 @@ const projectGuide = (()=>{
     showBrief(brief)
     rule={key,op,target,brief}
     const audit=['Assistant plan · '+item.plugin,'Comparison: '+variable,'Outcome: '+plans[key][1]+(key==='paired'?' ('+item.inputs.unit+')':''),
-      'Decision rule: '+plans[key][3]+' '+op+' '+target,'Limitations: '+risks,
+      'Decision rule: '+plans[key][3]+' '+op+' '+target,'Evidence scope: '+brief.scope,'Limitations: '+risks,
       'Alternative: '+rival,'Distinguishing test: '+test,
       'Evidence brief SHA-256: '+brief.fingerprint,'Proposed follow-up: '+brief.follow,
       'Budget: one local calculation. Stop on result or error. No retries.',critique].filter(Boolean).join('\n')

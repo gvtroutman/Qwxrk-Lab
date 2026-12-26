@@ -164,6 +164,7 @@ propagation.py
 proposal_sim.py
 question_helper.py
 question_campaign.py
+question_director.py
 test_question_campaign.py
 questions.py
 qwxrk.py
@@ -181,6 +182,7 @@ requirements-sky.txt
 requirements-solvers.txt
 requirements.txt
 research.py
+cycle_review.py
 research_cycle.py
 investigation.py
 test_investigation.py
@@ -261,6 +263,7 @@ test_response_delivery.py
 tools/check_snapshot.py
 test_launch.py
 test_replication.py
+test_cycle_review.py
 test_research_cycle.py
 test_research_team.py
 test_review_beta.py

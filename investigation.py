@@ -13,6 +13,14 @@ from qwxrk import encode, require, validate
 # Only use related director modules. Unrelated studies do not inherit a topic.
 TOPICS = {"rain@1": ("water", "inward"), "transit@1": ("tess", "corrected"),
           "cubes@1": ("shape", "axis"), "simulation@1": ("water", "inward")}
+SCOPE = {
+    "rain@1": "Simulation · fixed runoff model. A capacity threshold does not establish field performance.",
+    "simulation@1": "Simulation · one seeded search cannot establish an optimum.",
+    "paired@1": "Supplied pairs · check whether the source is synthetic or measured. An association does not establish cause.",
+    "transit@1": "Observation summary · folded brightness bins cannot identify the cause of a dip.",
+    "grid@1": "Mathematical check · a failed arrangement cannot establish impossibility.",
+    "cubes@1": "Mathematical check · one valid counterexample can refute a universal claim.",
+}
 FOLLOW = {
     "paired@1": "Varying site sizes can dominate the pooled mean. Check the direction after excluding each site.",
     "rain@1": "A single capacity cannot locate a threshold. Bracket the minimum on the same layout, then test measured inflow.",
@@ -23,20 +31,24 @@ FOLLOW = {
 }
 
 
-def history(folder, project):
+def history(folder, project, exclude=None):
     path = folder/"notebooks.sqlite"
     if not path.is_file():
         return []
-    matches = []
+    matches, rejected = [], set()
     with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro", uri=True)) as db:
-        for date, raw in db.execute("SELECT created,body FROM entries ORDER BY id DESC LIMIT 100"):
+        for date, raw in db.execute("SELECT created,body FROM entries WHERE book IS NOT ? ORDER BY id DESC LIMIT 100", (exclude,)):
             row = json.loads(raw)
+            # Newest first, so a cycle's rejection is seen before the run it rejects.
+            rejected.add(row.get("cycle", {}).get("rejected"))
             old = row.get("project")
             if not old or any(old.get(k) != project[k] for k in ("plugin", "method", "requirements")):
                 continue
             if encode(old["inputs"]) != encode(project["inputs"]):
                 continue
-            matches.append(dict(date=date, status=row["kind"], ref=sha256(encode(old)).hexdigest()))
+            ref = sha256(encode(old)).hexdigest()
+            matches.append(dict(date=date, status="failed" if ref in rejected else row["kind"], ref=ref,
+                                result=row.get("receipt", {}).get("observed")))
     return matches
 
 
@@ -110,7 +122,7 @@ def brief(folder, project):
         examples.append(dict(path=entry["path"], question=sample["question"][:200],
                              same=encode(sample["inputs"]) == encode(project["inputs"]),
                              source=sample["sources"][:180]))
-    result = dict(plugin=plugin, inputs=sha256(encode(project["inputs"])).hexdigest(),
+    result = dict(plugin=plugin, scope=SCOPE[plugin], inputs=sha256(encode(project["inputs"])).hexdigest(),
                   examples=examples, runs=runs[:3], count=len(runs), papers=papers, director=director,
                   follow=follow, cycle=cycle, errors=errors)
     result["fingerprint"] = sha256(encode(result)).hexdigest()

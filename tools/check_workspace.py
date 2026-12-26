@@ -11,7 +11,11 @@ from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import cycle_review
 import field as f
+import qwxrk
+import research_cycle
+import study_book
 
 
 def walkthrough(b, width):
@@ -208,6 +212,12 @@ def assistant(browser):
     for step in (1, 2):
         page.click("#cStep")
         page.wait_for_selector(f"#cProgress:has-text('{step} / 2')")
+        if step == 1:
+            page.click("#cReasoning summary")
+            assert "Decision rule" in page.inner_text("#cReasons")
+            page.fill("#cRationale", "Check sensitivity before interpreting the mean.")
+        else:
+            assert page.is_hidden("#cNote")
     assert not errors and len(runs) == 1
     page.close()
     print("Assistant approval, mock critique and notebook passed")
@@ -344,6 +354,45 @@ def first_studies(browser):
         print("First study and reproduction passed", key, flush=True)
 
 
+def conflicted_cycle(browser, folder):
+    """A known disagreement must halt automatic approval until it is explained."""
+    books, registry = study_book.Books(folder), qwxrk.builtins()
+    base = registry.plugins["rain@1"].template()
+    recorded = books.run("new", registry, base)
+    capture = recorded["result"]["capture_basis_points"]
+    choice, _ = research_cycle.propose(base, dict(target=6000, trials=[[base["inputs"]["capacity"], capture]]))
+    bad = dict(cycle_review.candidate(base, choice), expected={"wrong": 0})
+    assert books.run("new", registry, bad)["status"] == "mismatch"
+    page = browser.new_page(viewport={"width": 375, "height": 840})
+    page.set_default_timeout(10000)
+    errors, steps = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("request", lambda r: steps.append(r.post_data_json) if "/project-cycle" in r.url else None)
+    page.goto(f"http://127.0.0.1:{f.port}/#work/notebook")
+    page.wait_for_selector("#pBooks option", state="attached")
+    page.select_option("#pBooks", recorded["book"])
+    page.click("#pResume")
+    page.wait_for_selector("#cAuto:enabled")
+    page.fill("#cBudget", "8")
+    page.click("#cAuto")
+    page.wait_for_selector("#cWarning:visible")
+    page.wait_for_selector("#cStep:enabled")
+    assert len(steps) == 1 and page.is_hidden("#cAuto")
+    assert "1 / 8" in page.inner_text("#cProgress")
+    page.click("#cStep")
+    page.wait_for_selector("#pStatus:has-text('explain why')", state="attached")
+    page.wait_for_selector("#cStep:enabled")
+    assert "1 / 8" in page.inner_text("#cProgress")
+    page.fill("#cRationale", "The earlier expected value used the wrong field.")
+    page.click("#cStep")
+    page.wait_for_selector("#cProgress:has-text('2 / 8')")
+    page.wait_for_selector("#cAuto:enabled")
+    assert page.is_hidden("#cWarning") and not page.input_value("#cRationale")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth") and not errors
+    page.close()
+    print("Conflicting history paused the cycle until explained", flush=True)
+
+
 def main():
     with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         root = Path(folder)
@@ -355,6 +404,7 @@ def main():
         f.tools = f.workshop.Workshop(f.db, f.lock, root)
         f.history = f.historical.History(root)
         with f.ThreadingHTTPServer(("127.0.0.1", 0), f.Handler) as server:
+            server.director = f.question_director.Director(root, f.question_slot)
             f.port = server.server_port
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
@@ -363,6 +413,7 @@ def main():
                     participation(browser)
                     physical(browser)
                     assistant(browser)
+                    conflicted_cycle(browser, f.projects.journal.path.parent)
                     import_measurements(browser, 320, True)
                     import_measurements(browser, 1320, False)
                     for width in (1320, 768, 375, 320):
