@@ -29,7 +29,10 @@ const projectGuide = (()=>{
   const value=plans[plan.key][5](result)
   if(!Number.isFinite(value))return 'No comparable result. Review the calculation.'
   const met=plan.op==='>'?value>plan.target:plan.op==='<'?value<plan.target:value>=plan.target
-  return 'Observed '+plans[plan.key][3]+' = '+value+'. The criterion ('+plan.op+' '+plan.target+') was '+(met?'met':'not met')+' on these inputs. '+studies[plan.key][2]+' Follow-up: '+plan.brief.follow
+  const worth=plan.worth||{},sure=worth.sure
+  const forecast=sure===undefined?'':'You gave this a '+sure+'% chance.'+((met?sure<=20:sure>=80)?' That is a surprise, so check the inputs before explaining it.':'')+' '
+  const action=met?worth.right:worth.wrong
+  return 'Observed '+plans[plan.key][3]+' = '+value+'. The criterion ('+plan.op+' '+plan.target+') was '+(met?'met':'not met')+' on these inputs. '+forecast+(action?'Your plan for this outcome: '+action.replace(/[.\s]*$/,'. '):'')+studies[plan.key][2]+' Follow-up: '+plan.brief.follow
  }
  function setup(templates,request,finish){
   const dialog=$('guide')
@@ -51,6 +54,11 @@ const projectGuide = (()=>{
    #gStats dd{margin:6px 0 0;font-size:17px;color:#b4f1e3}
    #gStats dt{color:#bbbcd1;font-size:13px}
    #gPaste{white-space:pre;overflow:auto}
+   #gSure{width:100%;margin:14px 0}
+   #gSureValue{display:block;font-size:30px;color:#b4f1e3}
+   #guide .g-why{color:#bbbcd1}
+   #guide .g-flag{color:#ffca93}
+   #gRecap{border-left:3px solid #91e3ce;padding:4px 14px;margin-bottom:16px;overflow-wrap:anywhere}
    #guide .p-actions{justify-content:space-between;margin-top:18px}
    #portableLab #pAdvice{padding:14px;border-left:3px solid #91e3ce;line-height:1.55;background:#192729}
   </style>
@@ -62,18 +70,46 @@ const projectGuide = (()=>{
    <p id="gReason" role="status">Choose a method below. Suggestions use local keyword matching. Review the available inputs before drawing conclusions.</p>
   </div>
   <div id="guideChoices"></div>
-  <div id="gDetails">
+  <div id="gPredict">
+   <p id="gPredictWhy" class="g-why">Writing this down first keeps the result from rewriting your expectation. Start from the example and change it.</p>
    <label>Research question<textarea id="gQuestion" rows="2" maxlength="4000"></textarea></label>
    <label>What do you predict?<textarea id="gPrediction" rows="2" maxlength="4000"></textarea></label>
+   <label id="gSetting"><span></span><input type="number" id="gNumber" step="1"></label>
+   <div id="gRule" hidden>
+    <label>Decision rule for <span id="gMetric"></span>
+     <select id="gOperator"><option value=">">Greater than</option><option value=">=">At least</option><option value="<">Less than</option></select>
+     <input type="number" step="any" id="gTarget" aria-label="Decision threshold"></label>
+    <p>Only this rule is evaluated. Check that it matches your prediction and the units of your data.</p>
+    <button type="button" id="gDraftPrediction">Draft prediction from rule</button>
+   </div>
+  </div>
+  <div id="gConfidence" hidden>
+   <p id="gClaim"></p>
+   <p class="g-why">If you already know the answer, the run teaches you little. Your answer is saved with the plan so you can compare it with the result.</p>
+   <label>Chance the prediction is right<input type="range" id="gSure" min="0" max="100" step="5" value="50"></label>
+   <output id="gSureValue" for="gSure"></output>
+   <p id="gSureNote" role="status"></p>
+  </div>
+  <div id="gUse" hidden>
+   <p class="g-why">A result matters when someone acts on it. The text below is an example to replace with your own.</p>
+   <label>Would the answer change what you do?<select id="gActs"><option value="yes">Yes, I would act differently</option><option value="no">No, I would do the same either way</option></select></label>
+   <div id="gOutcomes">
+    <label>If the prediction is right, I will<textarea id="gRight" rows="2" maxlength="200"></textarea></label>
+    <label>If it is wrong, I will<textarea id="gWrong" rows="2" maxlength="200"></textarea></label>
+   </div>
+   <p id="gActsNote" role="status"></p>
+  </div>
+  <div id="gTiming" hidden>
+   <p class="g-why">If nothing has changed, someone may have answered it already, or hit a problem you have not seen yet. A new tool, dataset, measurement or decision are all good reasons.</p>
+   <label>This is worth answering now because<textarea id="gWhyNow" rows="3" maxlength="200"></textarea></label>
+  </div>
+  <button type="button" id="gSkip" hidden>Skip to the design</button>
+  <div id="gDetails">
+   <div id="gRecap" hidden></div>
    <div id="gPlan" hidden>
     <label>Variable or comparison<input id="gVariable" maxlength="350"></label>
     <label>Measured outcome<input id="gOutcome" maxlength="350" readonly></label>
     <label>Potential confounders or limitations<textarea id="gRisks" rows="2" maxlength="600"></textarea></label>
-    <label>Decision rule for <span id="gMetric"></span>
-     <select id="gOperator"><option value=">">Greater than</option><option value=">=">At least</option><option value="<">Less than</option></select>
-     <input type="number" step="any" id="gTarget" aria-label="Decision threshold"></label>
-    <p>Only this rule is evaluated. Check that it matches your prediction and the data below.</p>
-    <button type="button" id="gDraftPrediction">Draft prediction from rule</button>
     <label>Competing explanation<textarea id="gRival" rows="2" maxlength="350"></textarea></label>
     <label>What evidence would distinguish the explanations?<textarea id="gTest" rows="2" maxlength="350"></textarea></label>
     <p>Review checks the last 100 local notebook entries and available director and literature reports. These records stay out of model requests.</p>
@@ -105,7 +141,6 @@ const projectGuide = (()=>{
     </div>
     <label>Measurement unit<input id="gUnit" maxlength="40"></label>
    </div>
-   <label id="gSetting"><span></span><input type="number" id="gNumber" step="1"></label>
   </div>
   <div id="gReview"><p id="gSummary"></p><p id="gMethod"></p><p id="gAudit" style="white-space:pre-line"></p>
   <section id="gBrief" hidden style="border:1px solid #514b69;border-radius:12px;padding:16px;overflow-wrap:anywhere">
@@ -125,6 +160,91 @@ const projectGuide = (()=>{
    grid:['The pattern may hide a shallow diagonal.','Check every triple with an exact determinant.'],
    cubes:['Shared faces may have been counted twice.','Check exposed faces by subtracting twice the number of shared faces.'],
    simulation:['The selected seed may favor unusually strong designs.','Repeat with a new seed and unchanged threshold.']
+  }
+  // Editable examples. An untouched example is labelled as such in the record.
+  const examples={
+   paired:['Keep condition B and repeat the comparison at a new site.','Keep condition A and look for site differences.','I have paired readings and must choose between A and B.'],
+   rain:['Build a test channel at this capacity.','Change the layout before trying a larger channel.','I need a channel size before building a test piece.'],
+   transit:['Check the same timing in another sector.','Drop this target and move to the next one.','Another observing sector is available to compare.'],
+   grid:['Save the layout and look for a different one.','Move the points on the failing line and retry.','I have a new arrangement that has not been checked.'],
+   cubes:['Look for the smallest pair that behaves this way.','Try shapes with a larger volume difference.','I have a specific pair of shapes to compare.'],
+   simulation:['Retest the best design with a new seed.','Change the design rules before searching again.','I need a starting design for the next test.']
+  }
+  const relations={'>':'greater than','>=':'at least','<':'less than'}
+  let answers={},touched=false
+  const same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase()
+  const criterion=()=>plans[key][3]+' '+$('gOperator').value+' '+$('gTarget').value
+  function flags(){
+   const list=[]
+   if(answers.sure!==undefined&&(answers.sure>=95||answers.sure<=5))list.push('You are almost certain of the answer, so this run may teach you little.')
+   if(answers.acts===false)list.push('You would do the same thing either way.')
+   return list
+  }
+  function worthLines(){
+   const example=(value,index)=>value+(same(value,examples[key][index])?' (unedited example)':'')
+   return ['Confidence: '+(answers.sure===undefined?'not answered':answers.sure+'% that '+criterion()),
+    ...(answers.acts===undefined?['If right or wrong: not answered']:answers.acts?
+     ['If right: '+example(answers.right,0),'If wrong: '+example(answers.wrong,1)]:['If right or wrong: same action either way']),
+    'Why now: '+(answers.now===undefined?'not answered':example(answers.now,2)),
+    ...flags().map(f=>'Worth checking: '+f)]
+  }
+  function sureNote(){
+   const n=$('gSure').valueAsNumber,note=$('gSureNote')
+   $('gSureValue').textContent=touched?n+'%':'Move the slider to answer'
+   const certain=n>=95||n<=5
+   note.className=touched&&certain?'g-flag':''
+   note.textContent=!touched?'Example: 70% means you expect to be right about 14 times in 20.':
+    (certain?'You are almost certain. This may teach you little, unless you are checking a result that others rely on. ':
+     'Out of 20 predictions like this, you expect about '+n/5+' to be right. ')+
+    (n<50?'You expect this one to fail. You can go back and predict what you really expect.':'')
+  }
+  function actsNote(){
+   const acts=$('gActs').value==='yes',alike=acts&&$('gRight').value.trim()&&same($('gRight').value,$('gWrong').value)
+   $('gOutcomes').hidden=!acts
+   $('gActsNote').className=!acts||alike?'g-flag':''
+   $('gActsNote').textContent=!acts||alike?'Both outcomes lead to the same action. You can still run it, for example to check a result the next test depends on.':'The two outcomes lead to different actions, so the result can guide you.'
+  }
+  $('gSure').oninput=$('gSure').onpointerup=()=>{touched=true;sureNote()}
+  $('gActs').onchange=$('gRight').oninput=$('gWrong').oninput=actsNote
+  // Each screen stores its own answer. Skipping clears the current and later ones.
+  const checks={
+   predict(){
+    if(!$('gQuestion').value.trim()||!$('gPrediction').value.trim())throw Error('Enter a question and a prediction.')
+    if(!Number.isFinite($('gTarget').valueAsNumber))throw Error('Enter a number for the decision rule.')
+    checkSetting()
+   },
+   sure(){
+    if(!touched)throw Error('Move the slider to answer, or skip to the design.')
+    answers.sure=$('gSure').valueAsNumber
+   },
+   change(){
+    const right=$('gRight').value.trim(),wrong=$('gWrong').value.trim(),acts=$('gActs').value==='yes'
+    if(acts&&(!right||!wrong))throw Error('Describe both actions, or skip to the design.')
+    delete answers.right;delete answers.wrong
+    answers.acts=acts&&!same(right,wrong)
+    if(answers.acts)Object.assign(answers,{right,wrong})
+   },
+   now(){
+    const now=$('gWhyNow').value.trim()
+    if(!now)throw Error('Give a reason, or skip to the design.')
+    answers.now=now
+   }
+  }
+  function skip(){
+   const fields={sure:['sure','acts','right','wrong','now'],change:['acts','right','wrong','now'],now:['now']}
+   for(const field of fields[step])delete answers[field]
+   show('design')
+  }
+  $('gSkip').onclick=skip
+  function recap(){
+   const box=$('gRecap')
+   box.replaceChildren()
+   for(const line of ['Question: '+$('gQuestion').value.trim(),'Prediction: '+$('gPrediction').value.trim(),...worthLines()]){
+    const el=document.createElement('p')
+    el.textContent=line
+    if(line.startsWith('Worth checking'))el.className='g-flag'
+    box.append(el)
+   }
   }
   function showBrief(b){
    const box=$('gEvidence')
@@ -192,18 +312,46 @@ const projectGuide = (()=>{
    $('gFeedback').textContent=critique
   })
   const settings={rain:['Channel capacity','capacity',5,50],transit:['Half-window in minutes','minutes',20,110]}
-  function show(n){
-   step=n
-   $('gStep').textContent='New research project · '+n+' of 3'
-   $('gTitle').textContent=['Choose an experiment','Describe your hypothesis','Review your experiment'][n-1]
-   $('guideChoices').hidden=n!==1
-   $('gAsk').hidden=!assisted||n!==1
-   $('gPlan').hidden=!assisted
-   if(assisted&&n===1)$('gTitle').textContent='Plan with the research assistant'
-   $('gDetails').hidden=n!==2
-   $('gReview').hidden=n!==3
-   $('gActions').hidden=n===1
-   $('gNext').textContent=n===2?'Review inputs':assisted?'Approve and run once':'Run locally'
+  function checkSetting(){
+   if(!settings[key])return
+   const number=$('gNumber')
+   if(!Number.isInteger(number.valueAsNumber)||number.valueAsNumber<+number.min||number.valueAsNumber>+number.max)throw Error('Enter a whole number in the stated range.')
+  }
+  const screens={
+   choose:['Choose','Choose an experiment',''],
+   predict:['Worth running?','What do you think will happen?','Next: how sure are you?'],
+   sure:['Worth running?','How sure are you?','Next: what would change?'],
+   change:['Worth running?','What would you do with the answer?','Next: why now?'],
+   now:['Worth running?','Why answer this now?','Next: design the test'],
+   design:['Design','Describe your hypothesis','Review inputs'],
+   review:['Review','Review your experiment','Run locally']
+  }
+  const route=()=>assisted?Object.keys(screens):['choose','design','review']
+  function show(name){
+   step=name
+   const [stage,title,next]=screens[name],worth=['predict','sure','change','now']
+   const stages=[...new Set(route().map(n=>screens[n][0]))]
+   $('gStep').textContent=(assisted?'Step ':'New research project · ')+(stages.indexOf(stage)+1)+' of '+stages.length+' · '+stage+
+    (worth.includes(name)?' '+(worth.indexOf(name)+1)+'/4':'')
+   $('gTitle').textContent=assisted&&name==='choose'?'Plan with the research assistant':assisted&&name==='design'?'How will you test it?':title
+   $('guideChoices').hidden=name!=='choose'
+   $('gAsk').hidden=!assisted||name!=='choose'
+   $('gPredict').hidden=name!==(assisted?'predict':'design')
+   $('gPredictWhy').hidden=$('gRule').hidden=$('gPlan').hidden=$('gRecap').hidden=!assisted
+   $('gConfidence').hidden=name!=='sure'
+   $('gUse').hidden=name!=='change'
+   $('gTiming').hidden=name!=='now'
+   $('gSkip').hidden=!['sure','change','now'].includes(name)
+   $('gDetails').hidden=name!=='design'
+   $('gReview').hidden=name!=='review'
+   $('gActions').hidden=name==='choose'
+   $('gNext').textContent=assisted&&name==='review'?'Approve and run once':next
+   if(name==='sure'){
+    $('gClaim').textContent=$('gPrediction').value.trim()+' It counts as right if '+plans[key][3]+' is '+relations[$('gOperator').value]+' '+$('gTarget').value+'.'
+    sureNote()
+   }
+   if(name==='change')actsNote()
+   if(assisted&&name==='design')recap()
    $('gError').textContent=''
    dialog.scrollTop=0
    $('gTitle').focus()
@@ -236,7 +384,12 @@ const projectGuide = (()=>{
     $('gSetting').firstElementChild.textContent=label+' ('+min+'–'+max+')'
     Object.assign($('gNumber'),{min,max,value:t.inputs[field]})
    }
-   show(2)
+   answers={}
+   touched=false
+   $('gSure').value=50
+   $('gActs').value='yes'
+   ;[$('gRight').value,$('gWrong').value,$('gWhyNow').value]=examples[k]
+   show(route()[1])
   }
   for(const [k,[discipline,title]] of Object.entries(studies)){
    const t=templates.find(x=>x.plugin===k+'@1')
@@ -261,6 +414,7 @@ const projectGuide = (()=>{
    const generic='How does B compare with A across matched observations?'
    if([generic,template.question].includes($('gQuestion').value))
     $('gQuestion').value=sample?template.question:generic
+   if(assisted)recap()
   }
   const selectors=[...$('gColumns').querySelectorAll('select')]
   function resetColumns(){
@@ -302,9 +456,8 @@ const projectGuide = (()=>{
    item.hypothesis=$('gPrediction').value.trim()
    if(!item.question||!item.hypothesis)throw Error('Enter a question and a prediction.')
    if(settings[key]){
-    const number=$('gNumber')
-    if(!Number.isInteger(number.valueAsNumber)||number.valueAsNumber<+number.min||number.valueAsNumber>+number.max)throw Error('Enter a whole number in the stated range.')
-    item.inputs[settings[key][1]]=number.valueAsNumber
+    checkSetting()
+    item.inputs[settings[key][1]]=$('gNumber').valueAsNumber
    }
    if(key==='paired'){
     item.inputs.unit=$('gUnit').value.trim()
@@ -331,14 +484,15 @@ const projectGuide = (()=>{
     if(!rival||!test)throw Error('Describe a competing explanation and how to test it.')
     const brief=await request(JSON.stringify(item),'plan')
     showBrief(brief)
-    rule={key,op,target,brief}
+    rule={key,op,target,brief,worth:{...answers}}
     const audit=['Assistant plan · '+item.plugin,'Comparison: '+variable,'Outcome: '+plans[key][1]+(key==='paired'?' ('+item.inputs.unit+')':''),
-      'Decision rule: '+plans[key][3]+' '+op+' '+target,'Evidence scope: '+brief.scope,'Limitations: '+risks,
+      'Decision rule: '+plans[key][3]+' '+op+' '+target,...worthLines(),'Evidence scope: '+brief.scope,'Limitations: '+risks,
       'Alternative: '+rival,'Distinguishing test: '+test,
       'Evidence brief SHA-256: '+brief.fingerprint,'Proposed follow-up: '+brief.follow,
       'Budget: one local calculation. Stop on result or error. No retries.',critique].filter(Boolean).join('\n')
     $('gAudit').textContent=audit
     item.notes+='\n'+audit
+    if(item.notes.length>4000)throw Error('The plan is over 4,000 characters. Shorten the limitations or explanations.')
     if(!item.sources)item.sources='Built-in qwxrk lab template '+item.plugin
    }
    await request(JSON.stringify(item),'inspect')
@@ -376,25 +530,27 @@ const projectGuide = (()=>{
    else $('gPreview').textContent=Object.entries(data).map(([label,value])=>label+' = '+JSON.stringify(value)).join('\n')
    $('gLimit').textContent=studies[key][2]
    $('gRecord').checked=$('pRecord').checked
-   show(3)
+   show('review')
   }
-  $('gBack').onclick=()=>show(step-1)
+  $('gBack').onclick=()=>show(route()[route().indexOf(step)-1])
   $('gCancel').onclick=()=>dialog.close()
   dialog.oncancel=e=>{if($('gNext').disabled)e.preventDefault()}
   $('gNext').onclick=async()=>{
-   if(step===3){
+   if(step==='review'){
     $('pRecord').checked=$('gRecord').checked
     $('pRecord').onchange()
     dialog.close();finish(prepared,rule);return
    }
-   await busy(prepare)
+   if(step==='design')return busy(prepare)
+   try{checks[step]()}catch(e){$('gError').textContent=e.message;return}
+   show(route()[route().indexOf(step)+1])
   }
   $('gDraftPrediction').onclick=()=>{
    const target=$('gTarget').valueAsNumber
    if(!Number.isFinite(target))return $('gTarget').focus()
    const prediction=$('gPrediction')
    if(prediction.value.trim()&&!confirm('Replace your prediction with a draft from the current rule?'))return
-   const relation={'>':'greater than','>=':'at least','<':'less than'}[$('gOperator').value]
+   const relation=relations[$('gOperator').value]
    prediction.value='I predict that '+plans[key][1]+' will be '+relation+' '+target+'.'
    prediction.focus()
   }
@@ -409,7 +565,10 @@ const projectGuide = (()=>{
    $('gToken').value=$('gIdea').value=''
    $('gDownload').onclick=null
    $('gEvidence').replaceChildren()
-   $('gRival').value=$('gTest').value=''
+   $('gRival').value=$('gTest').value=$('gRight').value=$('gWrong').value=$('gWhyNow').value=''
+   answers={}
+   $('gRecap').replaceChildren()
+   $('gClaim').textContent=''
    rule=null
    $('gFeedback').textContent=$('gAudit').textContent=critique=''
    for(const id of ['gFile','gPaste','gSource','gQuestion','gPrediction','gUnit'])$(id).value=''
@@ -422,7 +581,7 @@ const projectGuide = (()=>{
    $('gReason').textContent='Choose a method below. Suggestions use local keyword matching. Check that the inputs fit your question.'
    for(const b of $('guideChoices').children)b.style.outline=''
    dialog.showModal()
-   show(1)
+   show('choose')
    if(importData===true){
     $('gPaired').click()
     $('gMode').value='file'

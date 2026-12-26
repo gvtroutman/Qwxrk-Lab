@@ -150,6 +150,33 @@ def import_measurements(browser, width, paste):
     print("Import and replay passed", width, "paste" if paste else "file")
 
 
+def worth_running(page):
+    """Answer the four questions, including each warning and required answer."""
+    page.click("#gNext")
+    assert "mean change is greater than 5" in page.inner_text("#gClaim")
+    page.click("#gNext")
+    assert "Move the slider" in page.inner_text("#gError")
+    page.fill("#gSure", "95")
+    assert "almost certain" in page.inner_text("#gSureNote")
+    page.fill("#gSure", "80")
+    assert "about 16" in page.inner_text("#gSureNote")
+    page.click("#gNext")
+    page.select_option("#gActs", "no")
+    assert "same action" in page.inner_text("#gActsNote") and page.is_hidden("#gRight")
+    page.select_option("#gActs", "yes")
+    page.fill("#gWrong", "")
+    page.click("#gNext")
+    assert "both actions" in page.inner_text("#gError")
+    page.fill("#gWrong", "Collect more pairs at Lake.")
+    page.click("#gNext")
+    assert page.eval_on_selector("#guide", "el => el.scrollWidth <= el.clientWidth")
+    page.click("#gNext")
+    recap = page.inner_text("#gRecap")
+    assert "80% that mean change > 5" in recap and "Worth checking" not in recap
+    assert "If wrong: Collect more pairs at Lake." in recap
+    assert recap.count("(unedited example)") == 2
+
+
 def assistant(browser):
     page = browser.new_page(viewport={"width": 375, "height": 840})
     page.set_default_timeout(7000)
@@ -173,6 +200,7 @@ def assistant(browser):
     page.once("dialog", lambda d: d.accept())
     page.click("#gDraftPrediction")
     assert "greater than 5" in page.input_value("#gPrediction")
+    worth_running(page)
     page.click("#gPlan summary")
     page.fill("#gEndpoint", "https://model.invalid/v1/chat/completions")
     page.fill("#gModel", "test-model")
@@ -197,7 +225,10 @@ def assistant(browser):
     page.wait_for_selector("#pConclusion:visible")
     assert len(runs) == 1 and "dummy-token" not in json.dumps(runs)
     assert "test-model" in runs[0]["notes"]
-    assert "not met" in page.input_value("#pConclusion")
+    assert "Confidence: 80% that mean change > 5" in runs[0]["notes"]
+    conclusion = page.input_value("#pConclusion")
+    assert "not met" in conclusion and "80% chance. That is a surprise" in conclusion
+    assert "Your plan for this outcome: Collect more pairs at Lake." in conclusion
     page.click("#pFollow")
     assert page.input_value("#cBudget") == "3" and len(runs) == 1
     assert not page.inner_text("#cProgress")
@@ -228,6 +259,16 @@ def assistant(browser):
         page.goto(f"http://127.0.0.1:{f.port}/#work/research")
         page.click("#pAssistant")
         page.click(f'[data-method="{key}"]')
+        page.click("#gNext")
+        if key == "rain":
+            # Warnings advise and never block.
+            page.fill("#gSure", "100")
+            page.click("#gNext")
+            page.select_option("#gActs", "no")
+            page.click("#gNext")
+        page.click("#gSkip")
+        assert page.locator("#gRecap .g-flag").count() == (2 if key == "rain" else 0)
+        assert "not answered" in page.inner_text("#gRecap")
         page.click("#gNext")
         page.wait_for_selector("#gRecord:visible")
         page.uncheck("#gRecord")
