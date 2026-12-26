@@ -27,8 +27,7 @@ class ReleaseTests(unittest.TestCase):
         # CVE-2026-137940 has no fixed Pillow release. It is reachable only through ImageMath.
         # Remove this test after the pins move to a fixed version.
         for source in ("from PIL import ImageMath", "import PIL.ImageMath as m",
-                       "from PIL.ImageMath import lambda_eval", "import PIL
-PIL.ImageMath"):
+                       "from PIL.ImageMath import lambda_eval", "import PIL; PIL.ImageMath"):
             self.assertTrue(image_math_uses(source), source)
         self.assertFalse(image_math_uses("from PIL import Image  # ImageMath"))
         root = Path(__file__).resolve().parent
