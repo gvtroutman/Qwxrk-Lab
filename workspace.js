@@ -308,9 +308,21 @@
    }))
   }
  }
+ let waiting=0
  function inspect(entry){
   if(window.publicLab)return window.publicLab.open(entry)
-  if(!$('pOpen').disabled)window.inspectStudy(entry)
+  clearInterval(waiting)
+  if(!$('pOpen').disabled)return window.inspectStudy(entry)
+  // Another task holds the editor, often at startup. Open the last choice when it ends.
+  const until=Date.now()+15000
+  window.labSpace.progress('Opening the study when the current task finishes…')
+  waiting=setInterval(()=>{
+   if(!$('pOpen').disabled){clearInterval(waiting);window.inspectStudy(entry)}
+   else if(Date.now()>until){
+    clearInterval(waiting)
+    window.labSpace.progress('The lab is still busy. Try again when it finishes.')
+   }
+  },100)
  }
  function source(plugin){
   const method=plugin.split('@')[0]

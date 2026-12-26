@@ -393,6 +393,23 @@ def conflicted_cycle(browser, folder):
     print("Conflicting history paused the cycle until explained", flush=True)
 
 
+def early_click(browser):
+    """A click while the lab is still loading must open the study, not vanish."""
+    page = browser.new_page(viewport={"width": 768, "height": 840})
+    page.set_default_timeout(10000)
+    held = []
+    page.route("**/project-templates", lambda route: held.append(route))
+    page.goto(f"http://127.0.0.1:{f.port}/")
+    page.wait_for_selector("#tryForecast:enabled")
+    assert held and page.is_disabled("#pOpen")
+    page.click("#tryForecast")
+    page.wait_for_selector("#runProgress:has-text('Opening')", state="attached")
+    held[0].continue_()
+    page.wait_for_selector("body[data-space=research]")
+    page.close()
+    print("Early click opened the study", flush=True)
+
+
 def main():
     with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         root = Path(folder)
@@ -409,6 +426,7 @@ def main():
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 with pw.chromium.launch() as browser:
+                    early_click(browser)
                     first_studies(browser)
                     participation(browser)
                     physical(browser)
