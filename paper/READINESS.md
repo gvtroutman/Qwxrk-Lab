@@ -9,13 +9,13 @@ Checked on 26 December 2026 against the [JOSS submission rules](https://joss.rea
 | JOSS requirement | Now | What closes it |
 | --- | --- | --- |
 | Public for more than six months | 2 days | Time, with regular public work |
-| Active development in public | 12 public commits | Push work as it happens and use public issues |
-| Complete source in the repository | Most of the package was missing from `main` | A complete `main` has been prepared. It needs to be pushed |
-| Open-source license file | Missing on GitHub | Included in the complete `main` |
+| Active development in public | The full source and its history went public on 26 December 2026 | Keep pushing work as it happens and use public issues |
+| Complete source in the repository | Done. A fresh copy rebuilds the package | Keep it complete |
+| Open-source license file | Done | Nothing |
 | Evidence of research use | Our own studies only | Enough to be considered if shown clearly. Outside use would be stronger |
-| Tests that run automatically | Workflow written, never run on GitHub | Push, then fix what Linux and macOS reveal |
+| Tests that run automatically | Passing on Windows, Linux and macOS. The dependency check fails on an open Pillow advisory | Update Pillow when a fix exists. Find the cause of a macOS browser check that timed out once, then passed |
 | Tagged releases or a changelog | None | Tag the first public beta |
-| Contribution and support guide | Written | Included in the complete `main` |
+| Contribution and support guide | Done | Nothing |
 | Paper with required sections, 750 to 1750 words | [Drafted](paper.md) | Fill the marked blanks |
 | AI use disclosed, with human review confirmed | Disclosure drafted | Only the authors can confirm the review |
 
@@ -38,7 +38,7 @@ JOSS papers can't focus on new research results, so these stay separate papers. 
 
 | When | What |
 | --- | --- |
-| Now | Push the complete source. Get the checks passing on all three systems |
+| Now | Watch the automatic checks and keep them passing |
 | January | Tag a public beta. Run the first five testers. Ask for an outside check of the 19-cell count |
 | February to April | Review the code by module and record what was checked. Measure one bench study. Work in public issues |
 | May | Update the paper with real outside use, or state that there was none |
