@@ -10,6 +10,8 @@ CITATION.cff
 CITATION.bib
 LAB-CLASS.md
 community.html
+PARTICIPATE.md
+tools/package_participation.py
 discovery_validation.py
 novelty.py
 test_discovery_validation.py
@@ -64,6 +66,7 @@ dataset_import.py
 desk.js
 desk.py
 director.py
+precision.py
 adversarial.py
 test_adversarial.py
 execution_checks.py

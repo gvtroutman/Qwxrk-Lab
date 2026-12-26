@@ -1,5 +1,6 @@
 """Optional browser regression test. Install Playwright and Chromium before running."""
 from pathlib import Path
+from hashlib import sha256
 import json
 import sys
 import tempfile
@@ -222,6 +223,37 @@ def assistant(browser):
         page.close()
 
 
+def participation(browser):
+    page = browser.new_page(viewport={"width": 320, "height": 800})
+    page.set_default_timeout(8000)
+    page.goto((Path(__file__).resolve().parents[1]/"community.html").as_uri())
+    for title in ("Thermal design", "Rain capture", "TESS timing", "Plugin lab"):
+        page.get_by_role("button", name=title, exact=True).click()
+        assert page.locator("article:visible code").inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.select_option("#path", "7")
+    page.fill("article:visible input[required]", "Can runoff improve?")
+    for field in page.locator("article:visible textarea").all():
+        field.fill("Private test <img src=x> with controls")
+    with page.expect_download() as draft:
+        page.click("article:visible button")
+    raw = draft.value.path().read_bytes()
+    assert b"Can runoff improve?" in raw
+    page.select_option("#path", "8")
+    page.set_input_files("article:visible input[type=file]", draft.value.path())
+    page.wait_for_selector("article:visible pre:has-text('Private test')")
+    assert not page.locator("article img").count()
+    for field in page.locator("article:visible textarea").all():
+        field.fill("Check the source")
+    with page.expect_download() as review:
+        page.click("article:visible button")
+    text = review.value.path().read_text(encoding="utf8")
+    assert sha256(raw).hexdigest() in text and "Private test" not in text
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.close()
+    print("Offline challenges, proposal and review passed", flush=True)
+
+
 def physical(browser):
     from test_physical_study import sample
     page = browser.new_page(viewport={"width": 375, "height": 840})
@@ -268,6 +300,7 @@ def main():
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 with pw.chromium.launch() as browser:
+                    participation(browser)
                     physical(browser)
                     assistant(browser)
                     import_measurements(browser, 320, True)
