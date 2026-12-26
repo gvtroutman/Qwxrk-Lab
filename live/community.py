@@ -98,7 +98,7 @@ def studies():
         next="Pour measured water over both layouts at the same tilt, then weigh what each one collects."),
       dict(
         id="astronomy", field="Astronomy", title="Does a star dim when we predicted it would?",
-        blurb="NASA's TESS telescope watched a known star. We predicted when it should dim.",
+        blurb="NASA's TESS telescope watched a star with a known planet. We predicted when the planet would dim it.",
         predict="In each usable cycle, will our predicted time be among the two deepest dips?",
         options=["Yes, in every usable cycle", "Only in some cycles", "No, in none of them"],
         calculate="Where does our predicted dip rank?",
@@ -115,7 +115,7 @@ def studies():
         rule="It passes only if our dip ranks 1st or 2nd in every usable cycle.", verdict="fail",
         because=f"It ranked 1st twice, then {ordinal(rank)} of {len(depths)} in cycle {failed['cycle']}. One miss is enough to fail this rule.",
         twist="Two cycles have no usable prediction. Missing data doesn't count as a pass or a fail.",
-        limit="The star's signal was already known. This check neither confirms nor rules out a planet.",
+        limit="The planet, pi Mensae c, was confirmed by other teams in 2018. A miss here tests our timing forecast, not whether the planet exists.",
         next="Repeat with a sector that covers at least three complete cycles.")]
     return public, dict(heat=heat, rain=rain, failed=failed)
 
@@ -138,13 +138,13 @@ def findings(data):
              text=f"The gain was {min(rain['gains']):.1f} to {max(rain['gains']):.1f} percentage points across four rainfall settings.",
              change="A measured gain below 5 points in any comparable rainfall.", check="water"),
         dict(kind="observation", state="Failed its rule", title="A predicted dip went missing in one cycle",
-             text=f"In TESS Sector 8 the predicted dip ranked 1st twice, then {ordinal(failed['corrected_rank'])} of {failed['corrected_n']}. The rule required 1st or 2nd every time.",
+             text=f"We tried to forecast when a known planet dims its star. In TESS Sector 8 the predicted dip ranked 1st twice, then {ordinal(failed['corrected_rank'])} of {failed['corrected_n']}. The rule required 1st or 2nd every time.",
              change="At least three new, fully covered cycles that all rank 1st or 2nd.", check="astronomy"),
         dict(kind="observation", state="Not enough data", title="A fresh TESS sector couldn't settle it",
              text=f"Sector 11 had one usable cycle and the plan required three. In that cycle the predicted dip ranked {ordinal(scored[0]['corrected_rank'])} of {scored[0]['corrected_n']}.",
              change="A sector with three or more usable cycles.", study="holdout"),
-        dict(kind="observation", state="Not conclusive", title="The average dip could still be chance",
-             text=f"The median difference was {cast['primary']['difference']} ppm (parts per million), but the plausible range, {low} to {high} ppm, includes zero.",
+        dict(kind="observation", state="Not conclusive", title="One sector was too noisy to confirm our timing",
+             text=f"The median difference was {cast['primary']['difference']} ppm (parts per million), but the plausible range, {low} to {high} ppm, includes zero. The planet itself is already confirmed.",
              change="More observed cycles, giving a range that excludes zero.", study="forecast"),
         dict(kind="exact", state="Settled", title="Equal surface doesn't mean equal volume",
              text=f"Two cube shapes both expose {cubes['A']['area']} faces but contain {cubes['A']['volume']} and {cubes['B']['volume']} cubes.",
@@ -157,8 +157,8 @@ QUESTIONS = [
      "A repeatable temperature difference at matched airflow and power."),
     ("Does the three-lane layout work with real water?", "Two channel panels, a measured water supply and a scale.",
      "Collected and spilled water, weighed separately at the same tilt."),
-    ("Does the predicted dip return when coverage is complete?", "Public TESS data and a plan fixed before looking at it.",
-     "At least three usable cycles from data we haven't analyzed."),
+    ("Can early dips predict the timing of later ones?", "Public TESS data, an error estimate for the forecast and a plan fixed before looking.",
+     "A forecast error smaller than the measuring window, then a match in data it wasn't fitted to."),
 ]
 ROADMAP = [
     ("Now", "Find our first outside testers", "We have no outside checks on record yet. We want to learn where people get stuck."),
