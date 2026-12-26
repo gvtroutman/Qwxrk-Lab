@@ -288,7 +288,7 @@ article,dialog{background:var(--panel);border:1px solid var(--line);border-radiu
 #notebook{margin:0 0 18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 #notebook h2{font-size:16px}
 #quickResearch{padding:6px 0 15px;margin-bottom:12px;border-bottom:1px solid var(--line)}
-#quickResearch label{display:block;font:500 clamp(21px,2vw,27px)/1.35 var(--display);margin:0 0 10px}
+#quickResearch label{display:block;font:500 clamp(21px,2vw,27px)/1.35 var(--display);margin:0 0 10px;color:var(--type)}
 #quickResearch label.budget{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font:14px/1.45 system-ui;color:var(--muted)}
 #quickResearch .budget select{width:auto;padding:4px 8px}
 #quickResearch .queryLine{display:flex;align-items:stretch;gap:10px}
@@ -298,6 +298,9 @@ article,dialog{background:var(--panel);border:1px solid var(--line);border-radiu
 #quickResearch #quickStatus:not(:empty){color:var(--type)}
 #quickResearch .examples{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 #quickResearch .examples button{padding:5px 10px;min-height:30px;font-size:13px}
+#quickResearch .runOptions{align-items:flex-start;margin-top:12px}
+#researchSettings{flex:1;min-width:min(100%,260px)}
+#notebook #researchSettings summary{margin:8px 0 0}
 #askNotice{color:#ffb29e}
 @media(max-width:640px){#quickResearch .queryLine{flex-direction:column}#quickResearch button.primary{min-height:44px}}
 #notebook article{margin-top:12px;overflow-wrap:anywhere;padding:14px}
@@ -1114,6 +1117,9 @@ article,dialog{background:var(--panel);border:1px solid var(--line);border-radiu
    <button type=button data-prompt="Can 90% of pairs stay connected after 3 outages?">Network outages</button>
    <button type=button data-prompt="What shapes exist that humans haven't discovered?">Unfamiliar shapes</button>
   </div>
+  <div class="row runOptions">
+   <details id=researchSettings>
+    <summary>Research settings</summary>
   <label class=budget>Follow-up budget
    <select id=researchBudget>
     <option value=0>Initial campaign only</option>
@@ -1126,15 +1132,15 @@ article,dialog{background:var(--panel);border:1px solid var(--line);border-radiu
    </select>
   </label>
   <label class=budget><input type=checkbox id=useMemory checked style="width:auto"> Use research memory from this browser <span id=memoryCount></span></label>
-  <div class=row>
-   <button type=button id=queueAdd>Queue in background</button>
-   <label class=budget>Round limit <select id=queueRounds><option value=1>1</option><option selected value=2>2</option><option value=3>3</option></select></label>
-  </div>
+  <label class=budget>Round limit <select id=queueRounds><option value=1>1</option><option selected value=2>2</option><option value=3>3</option></select></label>
   <p class=queueHelp>Each round can use the selected follow-up budget. Queued questions and reports are saved on this computer. Keep the coordinator running. You can close this page.</p>
+  <button type=button id=queueAdd>Queue in background</button>
+   </details>
+  </div>
   <p id=quickHint></p>
   <p id=quickStatus role=status></p>
  </form>
- <details id=queuePanel hidden>
+ <details id=queuePanel class=empty hidden>
   <summary>Background research <span id=queueState></span></summary>
   <div class=row><button id=queuePause>Pause queue</button><span class=queueHelp>One round at a time. Pausing lets the active round finish.</span></div>
   <p id=queueMessage role=status></p><p id=queueError role=alert></p>
@@ -2282,6 +2288,7 @@ const notebook=(()=>{
   queueVersion=version
   const {jobs,paused}=data
   const active=jobs.filter(j=>['queued','running','stopping'].includes(j.state))
+  $('queuePanel').classList.toggle('empty',!jobs.length)
   $('queueState').textContent=(paused?'Paused':active.length?'Active':'Idle')+' / '+active.length+' active / '+jobs.length+' saved'
   $('queuePause').textContent=paused?'Resume queue':'Pause queue'
   $('queuePause').onclick=()=>queueCommand(paused?'resume':'pause')

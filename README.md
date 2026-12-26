@@ -15,7 +15,7 @@ Qwxrk Lab is a research and development (R&D) foundation. We build open-source t
 2. [Download the lab](https://github.com/gvtroutman/Qwxrk-Lab/releases/tag/v0.7.0-beta.10) and extract the ZIP into a new folder.
 3. **Windows:** double-click **Start.cmd**. **Mac or Linux:** open a terminal in the folder and run `python3.12 launch.py`.
 
-The first start needs the internet and takes a few minutes. The lab then opens in your browser and runs on your computer. Choose **First experiment** to begin. To check one of our findings without installing anything, [use the website](https://lab.qwxrk.com/take-part).
+The first start needs the internet and takes a few minutes. The lab then opens in your browser and runs on your computer. Answer the example question on **Home** to begin. To check one of our findings without installing anything, [use the website](https://lab.qwxrk.com/take-part).
 
 This is a public beta, so keep backups. Upgrading? Read the [release notes and migration guide](YEAR-ONE.md) first.
 
@@ -88,7 +88,7 @@ python launch.py --doctor
 
 Backup and restore work offline without installing packages. They compare file hashes and reject links, junctions and existing destinations. The backup contains unencrypted data and credentials. Store it privately outside the installation. Only restore a trusted backup. Checksums detect changes but cannot authenticate a replacement manifest. Hash verification does not guarantee database compatibility. Check a known notebook and replay before discarding any old copy.
 
-On **Home**, choose **First experiment** or use **Start here** in the sidebar to compare two shapes. Make a prediction, check the face counts and use **Save evidence** to download your prediction, the cube coordinates and the calculation. This checks one pair from the larger replay below. You can skip it or return from the sidebar.
+Open **Tools and labs** in the sidebar and choose **Start here** to compare two shapes. Make a prediction, check the face counts and use **Save evidence** to download your prediction, the cube coordinates and the calculation. This checks one pair from the larger replay below. You can skip it or return from the sidebar.
 
 Choose **Explore** to see results, **Investigate** to ask a question, **Verify** to open the research desk or **Contribute** to find citizen science projects. Use **Progress and controls** to pause a search after its current batch. Closing the tab leaves the lab running. Press **Ctrl+C** in the terminal to stop. Restart in the same folder to resume. Keep one coordinator per data folder and back up data/ while stopped.
 

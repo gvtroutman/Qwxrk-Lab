@@ -28,12 +28,24 @@ def walkthrough(b, width):
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert p.locator('body').get_attribute('data-space') == name
     def nav(key):
-        if width<940:p.click('#menu')
+        if key in ('analyze', 'reproduce', 'publish'):
+            if width > 1100:
+                p.click(f'#studySteps [data-go={key}]')
+            else:
+                p.select_option('#stagePicker', key)
+            return
+        if width<=940:p.click('#menu')
         p.click(f'[data-space-link="{key}"]')
     p.goto(f'http://127.0.0.1:{f.port}/')
-    p.wait_for_selector('#tryForecast:enabled')
+    p.wait_for_selector('#lessonButtons button:enabled')
     check('home')
-    p.click('#tryForecast')
+    # Home stays a starting point: one example, no empty panels, tools folded away.
+    for hidden in ('#queuePanel', '#queueAdd', '#workNew', '#overview'):
+        assert p.is_hidden(hidden), hidden
+    assert p.locator('#recentWork button').count() <= 1
+    nav('explore')
+    p.get_by_role('button', name='Physical experiments').wait_for()
+    p.locator('#studyTiles button', has_text='Sector 1 schedule recover').first.click()
     p.wait_for_selector('body[data-space=research]')
     check('research')
     p.click('#pRun')
@@ -87,6 +99,8 @@ def walkthrough(b, width):
     p.fill('#queryWork','Home')
     p.keyboard.press('Enter')
     p.wait_for_selector('#workHome')
+    assert p.is_visible('#openWork') and p.is_hidden('#recentSection')
+    nav('explore')
     p.click('#workNew')
     p.click('#gCancel')
     p.click('#pFork')
@@ -97,7 +111,10 @@ def walkthrough(b, width):
     p.click('#returnProject')
     assert p.input_value('#pQuestion')=='Unsaved research question'
     nav('home')
-    p.click('#firstLesson')
+    if width<=940:p.click('#menu')
+    p.click('#moreTools')
+    assert p.is_visible('#overview')
+    p.click('#startHere')
     p.wait_for_selector('#welcome')
     p.click('#wSkip')
     p.wait_for_selector('main')
@@ -441,12 +458,13 @@ def early_click(browser):
     held = []
     page.route("**/project-templates", lambda route: held.append(route))
     page.goto(f"http://127.0.0.1:{f.port}/")
-    page.wait_for_selector("#tryForecast:enabled")
+    page.wait_for_selector("#lessonButtons button:enabled")
     assert held and page.is_disabled("#pOpen")
-    page.click("#tryForecast")
+    page.locator("#lessonButtons button").first.click()
     page.wait_for_selector("#runProgress:has-text('Opening')", state="attached")
     held[0].continue_()
     page.wait_for_selector("body[data-space=research]")
+    page.wait_for_selector("#lessonStep:has-text('2 / 3')")
     page.close()
     print("Early click opened the study", flush=True)
 

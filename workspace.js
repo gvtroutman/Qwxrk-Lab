@@ -2,10 +2,10 @@
 ;(()=>{
  const desktop=!window.publicLab
  const titles=desktop?
-  {home:'Home',explore:'Discover',research:'Investigate',analyze:'Analyze',reproduce:'Reproduce',publish:'Publish',notebook:'Notebook'}:
+  {home:'Home',explore:'Explore',research:'Research',analyze:'Analyze',reproduce:'Reproduce',notebook:'Notebook',publish:'Publish'}:
   {home:'Home',explore:'Explore',research:'Research',analyze:'Analyze',notebook:'Notebook',publish:'Publish'}
  const hints={
-  home:'Start a study or pick up where you left off.',
+  home:'Ask a question, try a study or pick up where you left off.',
   explore:'Search the experiment library. Inspect a recorded project before running it.',
   research:'Choose a method, review the inputs and run the experiment locally.',
   analyze:'Compare the calculation with its prediction and inspect the evidence.',
@@ -13,6 +13,11 @@
   notebook:'Resume a saved study, record observations and plan follow-up experiments.',
   publish:'Prepare files for review. All downloads stay local until you share them.'
  }
+ const experiments=[
+  ['transit','Measure a star’s dip','Adjust the TESS time window','M1 8L10 7 19 10 30 7 38 12 44 30 53 34 61 30 67 12 76 7 85 9 99 7'],
+  ['rain','Route the rain','Test a channel capacity','M5 4l26 17v14M22 4l9 8 12 12v11M39 4l11 10v21M61 4L50 14M78 4l-9 8-12 12v11M95 4L69 21v14'],
+  ['grid','Avoid three in a line','Place points on a 6 × 6 grid','M20 5h1m25 0h1m25 0h1M32 17h1m25 0h1m25 0h1M20 30h1m37 0h1m13 0h1']
+ ]
  const icons=[
   'M3 10 12 3l9 7v10h-6v-6H9v6H3Z',
   'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
@@ -32,15 +37,30 @@
  const host=$('portableLab'),anchor=document.createComment('project editor')
  host.before(anchor)
  const routes=Object.keys(titles)
- if(desktop)icons.splice(4,2,'M4 11a8 8 0 1 1 2 7M4 5v6h6m-1 2 2 2 5-6',icons[5],icons[4])
+ if(desktop)icons.splice(4,0,'M4 11a8 8 0 1 1 2 7M4 5v6h6m-1 2 2 2 5-6')
  nav.querySelector('.sectionLabel').textContent='Tools'
  nav.insertAdjacentHTML('afterbegin','<div class="sectionLabel">Workspace</div>'+routes.map((key,i)=>
   `<a href="#work/${key}" data-space-link="${key}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg>${titles[key]}</a>`).join(''))
  const links=[...nav.querySelectorAll('[data-space-link]')]
+ // The sidebar keeps the places to start. Desktop stages live in the step bar.
+ // The public site has no step bar, so its stages appear once a study is open.
+ const stages=desktop?['analyze','reproduce','publish']:['research','analyze','publish']
+ for(const a of links)a.classList.toggle('stage',stages.includes(a.dataset.spaceLink))
+ links.at(-1).insertAdjacentHTML('afterend','<button type="button" id="moreTools" aria-expanded="false">Tools and labs</button>')
+ nav.classList.add('brief')
+ $('moreTools').onclick=e=>{e.stopPropagation();showTools(nav.classList.contains('brief'))}
+ function showTools(open){
+  nav.classList.toggle('brief',!open)
+  $('moreTools').setAttribute('aria-expanded',open)
+ }
  $('crumb').after(Object.assign(document.createElement('button'),{id:'commandKey',textContent:'Find  ·  Ctrl K',title:'Find a destination or experiment'}))
  stage.innerHTML=`<style>
  body[data-space] main,body[data-space] #export,body[data-space] #welcome{display:none!important}
  body[data-space] nav .active{background:transparent;color:#c9c8c1}
+ nav.brief>:not([data-space-link],#moreTools),nav:not(.studying)>.stage{display:none}
+ #moreTools{margin-top:14px;color:#afb4b2}
+ #moreTools:before{content:"";width:7px;height:7px;margin:0 6px 0 5px;border:solid;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+ #moreTools[aria-expanded=true]:before{transform:rotate(45deg)}
  nav a[aria-current=page]{background:#452825;color:#ffb29e;box-shadow:inset 3px 0 var(--brand)}
  #workStage{max-width:1210px;margin:auto;padding:clamp(22px,4vw,52px) var(--space) 80px;overflow-wrap:anywhere}
  #workStage h1{font-size:clamp(30px,3vw,42px);outline:0}
@@ -118,9 +138,9 @@
    </div>
    <div id="skyPreview"></div>
   </div>
-  <div class="row"><h2>Recent notebooks</h2><button data-go="notebook">View all →</button></div>
-  <div id="recentWork" class="tiles"></div>
-  <div class="tools"><button data-go="explore">Explore experiments</button><button id="firstLesson">First experiment · Compare shapes</button><button id="workOverview">Running labs →</button></div>
+  <div id="recentSection"><div class="row"><h2>Recent notebooks</h2><button data-go="notebook">View all →</button></div>
+  <div id="recentWork" class="tiles"></div></div>
+  <div class="tools" id="homeLinks"><button data-go="explore">Explore experiments</button><button id="firstLesson">First experiment · Compare shapes</button><button id="workOverview">Running labs →</button></div>
  </div>
  <div id="workExplore" hidden>
  <div class="tools"><input id="searchStudies" type="search" placeholder="Search questions, methods or topics" aria-label="Search experiments"><select id="studyGroup" aria-label="Discipline"><option value="">All disciplines</option></select></div>
@@ -149,9 +169,11 @@
   $('shade').click()
   const path=window.publicLab?.path(key)||'#work/'+key
   if(push&&location.hash!==path)history.pushState(null,'',path)
+  if(!current)showTools(false)
   current=key
   document.body.dataset.space=stage.dataset.view=key
   stage.hidden=false
+  nav.classList.toggle('studying',!desktop&&!['home','explore'].includes(key))
   if(host.parentNode!==$('editorSlot'))$('editorSlot').append(host)
   for(const a of links){
    if(a.dataset.spaceLink===key)a.setAttribute('aria-current','page')
@@ -173,12 +195,13 @@
   }
   $('workHome').hidden=key!=='home'
   $('workExplore').hidden=key!=='explore'
-  $('workNew').hidden=key==='research'
+  $('workNew').hidden=key==='research'||desktop&&key==='home'
   sync()
   window.scrollTo(0,0)
   $('workTitle').focus({preventScroll:true})
  }
  function leave(){
+  showTools(true)
   if(!current)return
   current=''
   delete document.body.dataset.space
@@ -196,7 +219,7 @@
  }
  nav.addEventListener('click',e=>{
   const a=e.target.closest('a,button')
-  if(!a||a.target==='_blank')return
+  if(!a||a.target==='_blank'||['moreTools','myLabs'].includes(a.id))return
   if(a.dataset.spaceLink){
    e.preventDefault()
    go(a.dataset.spaceLink)
@@ -212,7 +235,7 @@
  }
  function sync(){
   if(!current)return
-  if(window.publicLab)return window.publicLab.render(current,catalog,go,preview,tile)
+  if(window.publicLab)return window.publicLab.render(current,catalog,go,preview,tile,experimentTiles)
   const editing=!$('pForm').hidden, saved=!$('pBook').hidden, evidence=!$('pEvidence').hidden
   updateLesson()
   $('comparisonPanel').hidden=true
@@ -223,6 +246,7 @@
   $('workQuestion').textContent=editing?$('pQuestion').value:'No project selected'
   if(current==='home'){
    $('openWork').hidden=!editing
+   $('recentSection').hidden=editing||!$('recentWork').childElementCount
    $('openQuestion').textContent=$('pQuestion').value||'Untitled project'
    $('returnResult').hidden=!last
    $('returnBook').hidden=!saved
@@ -249,14 +273,14 @@
     start()
    }
   }else if(current==='notebook'){
-   note=saved?'Notes and runs are kept on this coordinator.':'Resume a notebook below or enable recording in Investigate and run a project.'
+   note=saved?'Notes and runs are kept on this coordinator.':'Resume a notebook below or enable recording in Research and run a project.'
    if(!saved)start()
    else{jump('research','Review project');jump('publish','Prepare exports →')}
   }else if(current==='reproduce'){
    const baseline=editing&&window.projectReplayBaseline()
    const ready=!!baseline
    const checked=ready&&['match','mismatch'].includes(last?.status)
-   note=!ready?'Open a recorded project or calculate a baseline in Investigate.':
+   note=!ready?'Open a recorded project or calculate a baseline in Research.':
     checked?(last.status==='match'?'Matched the recorded result.':'Mismatch. Keep the original and investigate the differences.'):'Ready to compare with the recorded result.'
    if(ready){
     add($('pRecord').checked?'Replay and record locally':'Replay without notebook',()=>$('pRun').click())
@@ -296,11 +320,20 @@
   }
   return el
  }
+ // Tiles for the public site's browser experiments.
+ function experimentTiles(action){
+  return experiments.map(([key,title,description,d])=>{
+   const card=tile({rain:'Water',grid:'Geometry',transit:'Astronomy'}[key],title,description+' →',()=>action(key))
+   card.id='run-'+key
+   card.firstChild.insertAdjacentHTML('afterend','<svg width="100%" height="62" viewBox="0 0 100 40" aria-hidden="true"><path d="'+d+'" stroke="#ff9882" stroke-width="'+(key==='grid'?5:1.7)+'" stroke-linecap="round" fill="none"/></svg>')
+   return card
+  })
+ }
  function recent(list){
   const area=$('recentWork')
   area.replaceChildren()
-  if(!list.length)area.append(tile('First run','Create your first notebook','Record a project to save the inputs and results. →',()=>go('research')))
-  for(const entry of list.slice(0,3)){
+  $('recentSection').hidden=!list.length||!$('pForm').hidden
+  for(const entry of list.slice(0,1)){
    area.append(tile(entry.created.slice(0,10),entry.title,'Resume notebook →',()=>{
     if($('pResume').disabled)return
     $('pBooks').value=entry.id
@@ -309,15 +342,15 @@
   }
  }
  let waiting=0
- function inspect(entry){
+ function inspect(entry,onReady){
   if(window.publicLab)return window.publicLab.open(entry)
   clearInterval(waiting)
-  if(!$('pOpen').disabled)return window.inspectStudy(entry)
+  if(!$('pOpen').disabled)return window.inspectStudy(entry,onReady)
   // Another task holds the editor, often at startup. Open the last choice when it ends.
   const until=Date.now()+15000
   window.labSpace.progress('Opening the study when the current task finishes…')
   waiting=setInterval(()=>{
-   if(!$('pOpen').disabled){clearInterval(waiting);window.inspectStudy(entry)}
+   if(!$('pOpen').disabled){clearInterval(waiting);window.inspectStudy(entry,onReady)}
    else if(Date.now()>until){
     clearInterval(waiting)
     window.labSpace.progress('The lab is still busy. Try again when it finishes.')
@@ -351,19 +384,27 @@
  }
  $('searchStudies').oninput=$('studyGroup').onchange=filter
  if(!window.publicLab){
+  // Desktop Home offers one question and one worked example. The library holds the rest.
+  stage.querySelector('.feature').remove()
+  $('homeLinks').remove()
+  $('recentSection').querySelector('h2').textContent='Pick up where you left off'
+  $('recentSection').querySelector('button').textContent='All notebooks →'
   const physical=document.createElement('button')
   physical.textContent='Physical experiments ↗'
   physical.onclick=()=>window.open('/physical','_blank','noopener')
-  $('workOverview').before(physical)
   const board=document.createElement('a')
   board.href='/community.html'
   board.target='_blank'
   board.rel='noopener'
   board.textContent='Research questions and reproduction challenges ↗'
-  $('workExplore').prepend(board)
+  const more=document.createElement('div')
+  more.className='tools'
+  more.append(physical,board)
+  $('workExplore').append(more)
+ }else{
+  $('workOverview').onclick=()=>$('overview').click()
+  $('firstLesson').onclick=()=>$('startHere').click()
  }
- $('workOverview').onclick=()=>$('overview').click()
- $('firstLesson').onclick=()=>$('startHere').click()
  $('workNew').onclick=()=>{go('research');$('pGuide').click()}
  stage.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>go(el.dataset.go))
  const dialog=$('quickFind')
@@ -457,6 +498,17 @@
    #studySteps button:hover,#studySteps button[aria-current]{border-color:#ff9882;color:#ffb29e}
    #stagePicker{display:none;width:100%;margin-bottom:16px;background:#192023;color:white;font:inherit;border:1px solid #626969;border-radius:8px;padding:10px}
    @media(max-width:1100px){#studySteps{display:none}#stagePicker{display:block}}
+   #workStage[data-view=home] :is(#studySteps,#stagePicker){display:none}
+   #workStage h1:focus-visible{outline:0}
+   #workStage[data-view=home]{max-width:880px}
+   #workStage[data-view=home]>.row:has(#workTitle),#workStage[data-view=home] #workHint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+   #workStage[data-view=home] #notebook{border:0;padding:0;margin-bottom:36px}
+   #workStage[data-view=home] #quickResearch{border:0;margin:0}
+   #workStage[data-view=home] #quickResearch label[for=quickQuestion]{font-size:clamp(29px,3.4vw,42px);line-height:1.15;margin-bottom:18px}
+   #workStage[data-view=home] #notebook :is(#queuePanel.empty,#buildNew,#askNew),
+   #workStage[data-view=home] #notebook:has(#askList:empty)>.row{display:none}
+   #workStage[data-view=home] #recentWork{grid-template-columns:1fr}
+   #lessonChoice{color:#c9c8c1;font-size:14px}
    #firstStudy{margin:22px 0 28px;border:1px solid #535b58;background:#192023;border-radius:16px;padding:clamp(16px,3vw,30px)}
    #firstStudy h2{margin:12px 0 6px;font-size:clamp(23px,2.6vw,32px);line-height:1.22}
    #firstStudy p{margin:8px 0;max-width:68ch}
@@ -476,10 +528,10 @@
    <div id="runProgress" class="context" hidden><progress aria-label="Calculation in progress"></progress> <span role="status" id="runProgressText"></span></div>
    <section id="firstStudy" aria-labelledby="lessonTitle" hidden>
     <div class="kicker" id="lessonStep"></div>
-    <div class="tools" id="lessonChoice"><label for="discipline">Your field</label><select id="discipline"></select></div>
     <h2 id="lessonTitle"></h2><p id="lessonText"></p>
     <div id="lessonChart"></div><p id="lessonProgress" role="status"></p>
     <div id="lessonButtons" class="tools"></div>
+    <div class="tools" id="lessonChoice"><label for="discipline">Rather try another field?</label><select id="discipline"></select></div>
    </section>`)
   $('workContext').insertAdjacentHTML('afterend','<section id="comparisonPanel" class="tiles" hidden><div class="context"><strong>Recorded result</strong><pre id="comparisonBase"></pre></div><div class="context"><strong>This replay</strong><pre id="comparisonObserved"></pre></div></section>')
   for(const [key,[name]] of Object.entries(starters))$('discipline').add(new Option(name,key))
@@ -524,6 +576,8 @@
   const home=current==='home'&&$('pForm').hidden
   const review=current==='research'&&lesson
   const outcome=current==='analyze'&&lesson?.result
+  if(home)$('recentSection').before($('firstStudy'))
+  else $('workHint').after($('firstStudy'))
   $('firstStudy').hidden=!(home||review||outcome)
   if($('firstStudy').hidden)return
   const key=home?$('discipline').value:lesson.key
@@ -536,18 +590,18 @@
   $('lessonText').textContent=context
   const add=(name,fn,disabled=false)=>{
    const b=button(name,fn)
-   b.disabled=disabled||$('pOpen').disabled
+   b.disabled=disabled||!home&&$('pOpen').disabled
    actions.append(b)
   }
   if(home){
-   $('lessonStep').textContent='First experiment · 1 / 3 · Predict'
+   $('lessonStep').textContent='Or start with this one · 1 / 3 · Predict'
    const entry=catalog.find(e=>e.path==='examples/'+key+'.qwxrk')
    status.textContent=entry?'Choose a prediction to inspect the study. Nothing runs yet.':catalog.length?'This study is unavailable. Select a different field.':'Loading studies…'
-   for(const answer of [true,false])add(answer?yes:no,()=>window.inspectStudy(entry,()=>{
+   for(const answer of [true,false])add(answer?yes:no,()=>inspect(entry,()=>{
     lesson={key,answer}
    }),!entry)
   }else if(review){
-   $('lessonStep').textContent=field+' · 2 / 3 · Investigate'
+   $('lessonStep').textContent=field+' · 2 / 3 · Research'
    status.textContent='Your prediction · '+(lesson.answer?yes:no)+'. '+($('pRecord').checked?'The run and full inputs will be saved to a local notebook.':'Notebook recording is off. Download your project after replay.')
    add('Replay locally',()=>$('pRun').click(),$('pRun').disabled)
    add('Inspect inputs',()=>$('pInputs').focus())
@@ -577,8 +631,8 @@
    if(catalog.some(entry=>entry.group===group))$('studyGroup').value=group
   }catch{}
   const forecast=catalog.find(e=>e.plugin==='forecast@1')
-  if(forecast){
-   preview(window.publicLab?forecast.expected:JSON.parse(forecast.file).expected)
+  if(forecast&&!desktop){
+   preview(forecast.expected)
    $('tryForecast').disabled=false
    $('tryForecast').onclick=()=>inspect(forecast)
   }
