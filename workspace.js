@@ -308,18 +308,21 @@
    }))
   }
  }
- // Project tools load separately. Open a study chosen before then once they are ready.
- let toolsLoaded=!desktop||!$('pOpen').disabled,waiting
- if(!toolsLoaded)new MutationObserver((_,observer)=>{
-  if($('pOpen').disabled)return
-  observer.disconnect()
-  toolsLoaded=true
-  if(waiting)window.inspectStudy(waiting)
- }).observe($('pOpen'),{attributes:true,attributeFilter:['disabled']})
+ let waiting=0
  function inspect(entry){
   if(window.publicLab)return window.publicLab.open(entry)
-  if(!$('pOpen').disabled)window.inspectStudy(entry)
-  else if(!toolsLoaded)waiting=entry
+  clearInterval(waiting)
+  if(!$('pOpen').disabled)return window.inspectStudy(entry)
+  // Another task holds the editor, often at startup. Open the last choice when it ends.
+  const until=Date.now()+15000
+  window.labSpace.progress('Opening the study when the current task finishes…')
+  waiting=setInterval(()=>{
+   if(!$('pOpen').disabled){clearInterval(waiting);window.inspectStudy(entry)}
+   else if(Date.now()>until){
+    clearInterval(waiting)
+    window.labSpace.progress('The lab is still busy. Try again when it finishes.')
+   }
+  },100)
  }
  function source(plugin){
   const method=plugin.split('@')[0]

@@ -1,6 +1,13 @@
-# qwxrk lab 0.7.0-beta.9 · Private candidate
+# qwxrk lab 0.7.0-beta.10 · Public beta
 
-This build is for evaluation. Public distribution and a 1.0 designation are pending review.
+This is the first public beta. It runs on Windows, Linux and macOS. It is still being tested, so keep backups and check important results another way.
+
+## Changes since beta.9
+
+- The first experiment is guided from prediction to a side-by-side replay.
+- Research cycles explain each decision and pause when earlier runs conflict.
+- A study chosen while the lab is still loading now opens when it is ready. Before, nothing happened.
+- The library adds a study of TESS Sector 11, which did not have enough data to decide.
 
 ## Changes since beta.8
 
@@ -38,7 +45,7 @@ The desktop workspace adds six research stages, spreadsheet paste, TSV and JSON 
 
 ## Limits and review
 
-Keep the coordinator local. Review recording preferences and optional model destinations before using sensitive information. Python plugins run with your permissions. The Pillow 13.0.0 dependency has an open advisory (GHSA-rr9w-vmjp-9cg9). Recheck the dependency audit before distribution. A clean replay demonstrates repeatability on supplied inputs only.
+Keep the coordinator local. Review recording preferences and optional model destinations before using sensitive information. Python plugins run with your permissions. The Pillow 13.0.0 dependency has an open advisory (GHSA-rr9w-vmjp-9cg9). The fault is in the ImageMath feature, which the lab and its core packages do not call. No fixed version exists yet. A clean replay demonstrates repeatability on supplied inputs only.
 
 ## Credits and year two
 

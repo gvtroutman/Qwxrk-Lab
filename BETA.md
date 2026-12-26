@@ -1,4 +1,4 @@
-# Test qwxrk lab 0.7.0-beta.9
+# Test qwxrk lab 0.7.0-beta.10
 
 **Invited to the usability pilot?** Open **pilot.html** in the extracted site before reading the walkthrough. Choose the assigned task and start the timer. Return and stop it after the first save, the requested result or a blocker. Save the reviewed summary if you want to share it. The first three tasks require only a browser. For a second session choose **Return visit**. For written feedback use **beta.html**.
 

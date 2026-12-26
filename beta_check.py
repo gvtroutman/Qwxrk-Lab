@@ -4,7 +4,7 @@ from pathlib import Path
 import platform
 import sys
 
-VERSION = "0.7.0-beta.9"
+VERSION = "0.7.0-beta.10"
 ROOT = Path(__file__).resolve().parent
 EXAMPLES = ("rain", "grid", "transit", "cubes", "water", "water-retest")
 
