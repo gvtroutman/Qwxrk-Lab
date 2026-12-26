@@ -1,11 +1,15 @@
 ﻿// Six destinations share one editor, notebook and evidence journal.
 ;(()=>{
- const titles={home:'Home',explore:'Explore',research:'Research',analyze:'Analyze',notebook:'Notebook',publish:'Publish'}
+ const desktop=!window.publicLab
+ const titles=desktop?
+  {home:'Home',explore:'Discover',research:'Investigate',analyze:'Analyze',reproduce:'Reproduce',publish:'Publish',notebook:'Notebook'}:
+  {home:'Home',explore:'Explore',research:'Research',analyze:'Analyze',notebook:'Notebook',publish:'Publish'}
  const hints={
   home:'Start a study or pick up where you left off.',
   explore:'Search the experiment library. Inspect a recorded project before running it.',
   research:'Choose a method, review the inputs and run the experiment locally.',
   analyze:'Compare the calculation with its prediction and inspect the evidence.',
+  reproduce:'Replay the same inputs and method. A match checks repeatability. Independent replication requires fresh evidence.',
   notebook:'Resume a saved study, record observations and plan follow-up experiments.',
   publish:'Prepare files for review. All downloads stay local until you share them.'
  }
@@ -26,6 +30,7 @@
  const host=$('portableLab'),anchor=document.createComment('project editor')
  host.before(anchor)
  const routes=Object.keys(titles)
+ if(desktop)icons.splice(4,2,'M4 11a8 8 0 1 1 2 7M4 5v6h6m-1 2 2 2 5-6',icons[5],icons[4])
  nav.querySelector('.sectionLabel').textContent='Tools'
  nav.insertAdjacentHTML('afterbegin','<div class="sectionLabel">Workspace</div>'+routes.map((key,i)=>
   `<a href="#work/${key}" data-space-link="${key}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg>${titles[key]}</a>`).join(''))
@@ -132,9 +137,11 @@
  details.innerHTML='<summary>Calculation details</summary><pre></pre>'
  $('editorSlot').before(chart)
  $('editorSlot').after(details)
- let current='',catalog=[],last=null
+ let current='',catalog=[],last=null,lesson=null
  const label=()=>titles[current]||''
  function go(key,push=true){
+  if(desktop&&key==='discover')key='explore'
+  if(desktop&&key==='investigate')key='research'
   if(!routes.includes(key))return
   if(!$('welcome').hidden)$('overview').click()
   $('shade').click()
@@ -149,6 +156,13 @@
    else a.removeAttribute('aria-current')
   }
   $('locationName').textContent=$('workTitle').textContent=label()
+  if(desktop){
+   for(const item of $('studySteps').children){
+    if(item.dataset.go===key)item.setAttribute('aria-current','step')
+    else item.removeAttribute('aria-current')
+   }
+   $('stagePicker').value=key
+  }
   $('workHint').textContent=hints[key]
   $('workHome').hidden=key!=='home'
   $('workExplore').hidden=key!=='explore'
@@ -192,6 +206,8 @@
   if(!current)return
   if(window.publicLab)return window.publicLab.render(current,catalog,go,preview,tile)
   const editing=!$('pForm').hidden, saved=!$('pBook').hidden, evidence=!$('pEvidence').hidden
+  updateLesson()
+  $('comparisonPanel').hidden=true
   $('workNew').disabled=$('pGuide').disabled
   const box=$('workContext'),actions=$('workActions'),next=$('workNext')
   box.hidden=['home','explore','research'].includes(current)
@@ -218,15 +234,37 @@
     save()
     jump('research','Inspect inputs')
     if(saved)jump('notebook','Add observation →')
+    jump('reproduce','Check reproducibility',next)
     jump('publish','Prepare exports',next)
    }else{
     note=editing?'Run or replay this project to see results here.':'Choose a study to inspect its inputs before running it.'
     start()
    }
   }else if(current==='notebook'){
-   note=saved?'Notes and runs are kept on this coordinator.':'Resume a notebook below or enable recording in Research and run a project.'
+   note=saved?'Notes and runs are kept on this coordinator.':'Resume a notebook below or enable recording in Investigate and run a project.'
    if(!saved)start()
    else{jump('research','Review project');jump('publish','Prepare exports →')}
+  }else if(current==='reproduce'){
+   const baseline=editing&&window.projectReplayBaseline()
+   const ready=!!baseline
+   const checked=ready&&['match','mismatch'].includes(last?.status)
+   note=!ready?'Open a recorded project or calculate a baseline in Investigate.':
+    checked?(last.status==='match'?'Matched the recorded result.':'Mismatch. Keep the original and investigate the differences.'):'Ready to compare with the recorded result.'
+   if(ready){
+    add($('pRecord').checked?'Replay and record locally':'Replay without notebook',()=>$('pRun').click())
+    actions.lastChild.disabled=$('pRun').disabled
+    jump('research','Inspect inputs and recording')
+    if(last)jump('analyze','Analyze result')
+    if(checked)jump('publish','Prepare exports')
+    $('comparisonPanel').hidden=false
+    if(checked&&last.status==='mismatch'&&last.receipt?.firstDifferences?.length){
+     note+='\nChanged fields · '+last.receipt.firstDifferences.join(', ')
+    }
+    $('comparisonBase').textContent=baseline
+    $('comparisonObserved').textContent=checked?JSON.stringify(last.result,null,2):'Awaiting replay'
+   }else start()
+   add('Open .qwxrk',()=>$('pOpen').click())
+   actions.lastChild.disabled=$('pOpen').disabled
   }else if(current==='publish'){
    note=saved?'Exports use the last recorded run. Check every revision and note for private information.':'Record a run for notebook exports or resume a saved notebook.'
    save()
@@ -314,7 +352,7 @@
   const results=$('commands')
   results.replaceChildren()
   const item=(title,action)=>results.append(button(title,()=>{dialog.close();action()}))
-  for(const key of routes)if((titles[key]+' '+hints[key]).toLowerCase().includes(q))item(titles[key],()=>go(key))
+  for(const key of routes)if((key+' '+titles[key]+' '+hints[key]).toLowerCase().includes(q))item(titles[key],()=>go(key))
   for(const entry of catalog)if(entry.search.includes(q))item(entry.group+' · '+entry.question,()=>{go('explore');inspect(entry)})
   if(!results.childElementCount)results.textContent='No matching destinations or studies.'
  }
@@ -339,8 +377,13 @@
    e.preventDefault();$('commandKey').click()
   }
  })
- window.labSpace={label,go,sync,recent,clear(){
+ window.labSpace={label,go,sync,recent,progress(text){
+  if(!desktop)return
+  $('runProgress').hidden=!text
+  $('runProgressText').textContent=text
+ },clear(){
   last=null
+  lesson=null
   chart.replaceChildren()
   details.hidden=true
   details.lastElementChild.textContent=''
@@ -359,9 +402,149 @@
    chart.append(caption)
   }
   last=info
+  if(lesson)showOutcome(info)
   if(current==='research')go('analyze')
   else sync()
  }}
+ const starters={
+  'paired-outlier':['Field trials','Can one large gain outweigh three losses?','Four sites start at 10 mL each. They finish at 8, 9, 8 and 18 mL. Predict whether the average rises.','Mean rises','Mean stays flat or falls',r=>[r.mean_change>0,'The mean changed by '+r.mean_change+' mL. Count how many sites moved in each direction.',[['Increases',r.higher],['Declines',r.lower]]]],
+  rain:['Water collection','Will a gutter capture at least 70% of the rain?','A simulation routes 130 units of rain across a fixed roof. Some water is lost along the way.','At least 70%','Below 70%',r=>[r.capture_basis_points>=7000,'Capture measures the share of inflow reaching the outlet. This is a model, not a field measurement.',[['Captured %',r.capture_basis_points/100],['Target %',70]]]],
+  cubes:['Geometry','Can equal surface areas enclose different volumes?','Compare five cubes in a line with six in a two-by-three layer. Shared faces are hidden.','Yes','No',r=>[r.counterexample,'The shapes expose '+r.A.area+' and '+r.B.area+' faces. Volume counts all the cubes, including hidden ones.',[['Line · cubes',r.A.volume],['Layer · cubes',r.B.volume]]]],
+  forecast:['Astronomy','Will the predicted dip be deeper than a shifted control?','Compare a star’s brightness at predicted times and a quarter cycle later. The control helps check whether timing matters.','Deeper','Same or shallower',r=>[r.primary.difference>0,'Depth is measured in parts per million (ppm). Three cycles cannot establish a new planet.',[['Predicted ppm',r.primary.predicted],['Control ppm',r.primary.control]]]],
+  ribs:['Thermal engineering','Do ribs help at every tested conductance?','Conductance describes how easily heat flows. Compare the modeled gain over a flat surface at five settings.','Always help','Not always',r=>[Object.values(r).every(x=>x.gain_pct>0),'Positive gain means the ribbed design removes more heat per nominal volume. Negative gain favors the flat design.',Object.entries(r).map(([h,v])=>['h = '+h,v.gain_pct,'%'])]]
+ }
+ if(desktop){
+  const steps=['explore','research','analyze','reproduce','publish']
+  const bar=document.createElement('div')
+  bar.id='studySteps'
+  bar.setAttribute('role','navigation')
+  bar.setAttribute('aria-label','Research stages')
+  const picker=document.createElement('select')
+  picker.id='stagePicker'
+  picker.setAttribute('aria-label','Switch workspace')
+  for(const key of routes)picker.add(new Option(titles[key],key))
+  picker.onchange=()=>go(picker.value)
+  steps.forEach((key,i)=>{
+   const step=button((i+1)+'  '+titles[key],()=>go(key))
+   step.dataset.go=key
+   bar.append(step)
+  })
+  $('workTitle').parentNode.before(bar,picker)
+  $('workHint').insertAdjacentHTML('afterend',`
+   <style>
+   #studySteps{display:flex;gap:6px;margin-bottom:22px;border-bottom:1px solid #384144}
+   #studySteps button{background:transparent;color:#c9c8c1;flex:1;padding:10px 4px;border:0;border-bottom:3px solid transparent;border-radius:0}
+   #studySteps button:hover,#studySteps button[aria-current]{border-color:#ff9882;color:#ffb29e}
+   #stagePicker{display:none;width:100%;margin-bottom:16px;background:#192023;color:white;font:inherit;border:1px solid #626969;border-radius:8px;padding:10px}
+   @media(max-width:1100px){#studySteps{display:none}#stagePicker{display:block}}
+   #firstStudy{margin:22px 0 28px;border:1px solid #535b58;background:#192023;border-radius:16px;padding:clamp(16px,3vw,30px)}
+   #firstStudy h2{margin:12px 0 6px;font-size:clamp(23px,2.6vw,32px);line-height:1.22}
+   #firstStudy p{margin:8px 0;max-width:68ch}
+   #firstStudy .tools{margin:12px 0 0}
+   #firstStudy button,#comparisonPanel button{white-space:normal;min-height:44px}
+   #firstStudy select{min-width:0;width:min(100%,250px)}
+   #firstStudy label{color:#e5e2da}
+   #firstStudy .measure{display:grid;grid-template-columns:minmax(6em,1fr) 2fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px;font-variant-numeric:tabular-nums}
+   #firstStudy .track{background:#344144;height:10px;border-radius:3px;position:relative}
+   #firstStudy .track span{position:absolute;top:0;bottom:0;background:#85d5be;border-radius:3px}
+   #firstStudy .track.signed{background:linear-gradient(to right,#344144 49.6%,#eee 49.6% 50.4%,#344144 50.4%)}
+   #comparisonPanel pre{max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+   #workStage #comparisonPanel>div{min-width:0}
+   #workStage :focus-visible{outline:2px solid #ffb29e;outline-offset:3px}
+   #workState{white-space:pre-line}
+   </style>
+   <div id="runProgress" class="context" hidden><progress aria-label="Calculation in progress"></progress> <span role="status" id="runProgressText"></span></div>
+   <section id="firstStudy" aria-labelledby="lessonTitle" hidden>
+    <div class="kicker" id="lessonStep"></div>
+    <div class="tools" id="lessonChoice"><label for="discipline">Your field</label><select id="discipline"></select></div>
+    <h2 id="lessonTitle"></h2><p id="lessonText"></p>
+    <div id="lessonChart"></div><p id="lessonProgress" role="status"></p>
+    <div id="lessonButtons" class="tools"></div>
+   </section>`)
+  $('workContext').insertAdjacentHTML('afterend','<section id="comparisonPanel" class="tiles" hidden><div class="context"><strong>Recorded result</strong><pre id="comparisonBase"></pre></div><div class="context"><strong>This replay</strong><pre id="comparisonObserved"></pre></div></section>')
+  for(const [key,[name]] of Object.entries(starters))$('discipline').add(new Option(name,key))
+  try{
+   const pref=localStorage.getItem('qwxrk.discipline')
+   if(Object.hasOwn(starters,pref))$('discipline').value=pref
+  }catch{}
+  $('discipline').onchange=()=>{
+   try{localStorage.setItem('qwxrk.discipline',$('discipline').value)}catch{}
+   selectLesson()
+  }
+  $('pRecord').addEventListener('change',sync)
+  $('workState').setAttribute('role','status')
+  $('studyGroup').addEventListener('change',()=>{
+   try{localStorage.setItem('qwxrk.studyGroup',$('studyGroup').value)}catch{}
+  })
+ }
+ function selectLesson(){
+  if(current==='home')updateLesson()
+ }
+ function showOutcome(info){
+  const [correct,explanation,rows]=starters[lesson.key][5](info.result)
+  lesson.result={right:correct===lesson.answer,explanation,rows,matched:info.status==='match'}
+ }
+ function drawRows(rows){
+  const signed=rows.some(([,v])=>v<0),max=Math.max(...rows.map(([,v])=>Math.abs(v)),1)
+  for(const [name,v,unit=''] of rows){
+   const row=document.createElement('div'),track=document.createElement('div'),bar=document.createElement('span')
+   row.className='measure'
+   track.className='track'+(signed?' signed':'')
+   track.setAttribute('aria-hidden','true')
+   const width=Math.abs(v)/max*(signed?50:100)
+   bar.style.width=width+'%'
+   bar.style.left=(signed?50-(v<0?width:0):0)+'%'
+   if(v<0)bar.style.background='#ff9882'
+   track.append(bar)
+   row.append(name,track,String(v)+unit)
+   $('lessonChart').append(row)
+  }
+ }
+ function updateLesson(){
+  const home=current==='home'&&$('pForm').hidden
+  const review=current==='research'&&lesson
+  const outcome=current==='analyze'&&lesson?.result
+  $('firstStudy').hidden=!(home||review||outcome)
+  if($('firstStudy').hidden)return
+  const key=home?$('discipline').value:lesson.key
+  const [field,title,context,yes,no]=starters[key]
+  const actions=$('lessonButtons'),status=$('lessonProgress')
+  actions.replaceChildren()
+  $('lessonChart').replaceChildren()
+  $('lessonChoice').hidden=!home
+  $('lessonTitle').textContent=title
+  $('lessonText').textContent=context
+  const add=(name,fn,disabled=false)=>{
+   const b=button(name,fn)
+   b.disabled=disabled||$('pOpen').disabled
+   actions.append(b)
+  }
+  if(home){
+   $('lessonStep').textContent='First experiment · 1 / 3 · Predict'
+   const entry=catalog.find(e=>e.path==='examples/'+key+'.qwxrk')
+   status.textContent=entry?'Choose a prediction to inspect the study. Nothing runs yet.':catalog.length?'This study is unavailable. Select a different field.':'Loading studies…'
+   for(const answer of [true,false])add(answer?yes:no,()=>window.inspectStudy(entry,()=>{
+    lesson={key,answer}
+   }),!entry)
+  }else if(review){
+   $('lessonStep').textContent=field+' · 2 / 3 · Investigate'
+   status.textContent='Your prediction · '+(lesson.answer?yes:no)+'. '+($('pRecord').checked?'The run and full inputs will be saved to a local notebook.':'Notebook recording is off. Download your project after replay.')
+   add('Replay locally',()=>$('pRun').click(),$('pRun').disabled)
+   add('Inspect inputs',()=>$('pInputs').focus())
+   add('Recording settings',()=>$('pRecord').focus())
+   add('Change study',()=>{if(!$('pClose').disabled){$('pClose').click();if($('pForm').hidden)go('home')}})
+  }else{
+   $('lessonStep').textContent=field+' · 3 / 3 · Analyze'
+   $('lessonTitle').textContent=!outcome.matched?'The replay differs from the record':outcome.right?'Your prediction matched':'The result differed from your prediction'
+   $('lessonText').textContent='You chose “'+(lesson.answer?yes:no)+'”. '+outcome.explanation
+   drawRows(outcome.rows)
+   status.textContent=(last?.book?'Saved in your local notebook. ':'No notebook entry saved. ')+(outcome.matched?'The project file includes the recorded result.':'Inspect the difference before sharing.')
+   if(outcome.matched)add('Download .qwxrk',()=>$('pSave').click())
+   add('Compare results',()=>go('reproduce'))
+   if(last?.book)add('Add a note',()=>go('notebook'))
+  }
+  actions.firstChild.className='forward'
+ }
  route()
  fetch(window.publicLab?'/studies.json':'/project-library').then(r=>r.json()).then(entries=>{
   catalog=entries.map(e=>{
@@ -369,6 +552,10 @@
    return {...e,search:[e.question,e.group,e.plugin,source(e.plugin),p.method,p.sources,e.key,e.interactive?'interactive':'',window.publicLab?.evidence(e)].join(' ').toLowerCase()}
   })
   for(const group of new Set(catalog.map(e=>e.group)))$('studyGroup').add(new Option(group,group))
+  if(desktop)try{
+   const group=localStorage.getItem('qwxrk.studyGroup')
+   if(catalog.some(entry=>entry.group===group))$('studyGroup').value=group
+  }catch{}
   const forecast=catalog.find(e=>e.plugin==='forecast@1')
   if(forecast){
    preview(window.publicLab?forecast.expected:JSON.parse(forecast.file).expected)
@@ -376,6 +563,10 @@
    $('tryForecast').onclick=()=>inspect(forecast)
   }
   filter()
+  if(desktop)selectLesson()
   if(window.publicLab)sync()
- }).catch(()=>{$('foundStudies').textContent='Library unavailable. Reload to retry.'})
+ }).catch(()=>{
+  $('foundStudies').textContent='Library unavailable. Reload to retry.'
+  if(desktop)$('lessonProgress').textContent=$('foundStudies').textContent
+ })
 })()

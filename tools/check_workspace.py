@@ -36,6 +36,13 @@ def walkthrough(b, width):
     p.wait_for_selector('body[data-space=analyze]')
     p.wait_for_selector('#phaseChart svg')
     check('analyze')
+    if width > 1100:
+        p.click('#studySteps [data-go=reproduce]')
+    else:
+        p.select_option('#stagePicker', 'reproduce')
+    check('reproduce')
+    assert p.inner_text('#workTitle') == 'Reproduce'
+    assert p.is_visible('#comparisonPanel')
     nav('notebook')
     p.fill('#pEntry','Review the gap in cycle 33')
     nav('home')
@@ -285,6 +292,58 @@ def physical(browser):
     print("Physical plan, sensor import and evidence replay passed", flush=True)
 
 
+def first_studies(browser):
+    for key in ("paired-outlier", "rain", "forecast", "cubes", "ribs"):
+        page = browser.new_page(viewport={"width": 320, "height": 800})
+        errors, runs = [], []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda r: runs.append(r.url)
+                if "/project-record/" in r.url or "/project-run" in r.url else None)
+        page.set_default_timeout(15000)
+        page.goto(f"http://127.0.0.1:{f.port}/")
+        page.select_option("#discipline", key)
+        page.click("#lessonButtons button:first-child:enabled")
+        page.wait_for_selector("body[data-space=research]")
+        assert not runs
+        if key == "rain":
+            page.uncheck("#pRecord")
+        page.click("#lessonButtons button:first-child:enabled")
+        page.wait_for_selector("#lessonChart .measure")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert len(runs) == 1
+        assert ("Saved in" in page.inner_text("#lessonProgress")) == (key != "rain")
+        with page.expect_download() as saved:
+            page.click("#lessonButtons button:first-child:enabled")
+        project = json.loads(saved.value.path().read_bytes())
+        page.click("#lessonButtons button:nth-child(2)")
+        page.wait_for_selector("body[data-space=reproduce]")
+        assert json.loads(page.inner_text("#comparisonBase")) == project["expected"]
+        assert json.loads(page.inner_text("#comparisonObserved")) == project["expected"]
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.click("#workActions button:first-child:enabled")
+        page.wait_for_function("!document.querySelector('#pRun').disabled")
+        assert len(runs) == 2 and not errors, (key, errors)
+        assert "Matched" in page.inner_text("#workState")
+        assert page.is_hidden("#runProgress")
+        if key == "cubes":
+            project["expected"]["A"]["area"] = 99
+            page.set_input_files("#pFile", dict(name="changed.qwxrk", mimeType="application/json",
+                                                buffer=json.dumps(project).encode()))
+            page.wait_for_selector("#comparisonBase:has-text('99')")
+            page.click("#workActions button:first-child:enabled")
+            page.wait_for_selector("#workState:has-text('/A/area')")
+            assert json.loads(page.inner_text("#comparisonObserved"))["A"]["area"] == 22
+            assert json.loads(page.inner_text("#comparisonBase"))["A"]["area"] == 99
+        page.reload()
+        page.wait_for_selector("#workActions button")
+        assert page.is_hidden("#comparisonPanel")
+        page.goto(f"http://127.0.0.1:{f.port}/#work/home")
+        page.wait_for_selector("#discipline")
+        assert page.input_value("#discipline") == key
+        page.close()
+        print("First study and reproduction passed", key, flush=True)
+
+
 def main():
     with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         root = Path(folder)
@@ -300,6 +359,7 @@ def main():
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 with pw.chromium.launch() as browser:
+                    first_studies(browser)
                     participation(browser)
                     physical(browser)
                     assistant(browser)

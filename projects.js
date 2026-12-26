@@ -250,6 +250,7 @@
     key=result.book
     version=result.version
     cycleView({...report,cycle:result.cycle})
+    window.labSpace?.progress('Research cycle · '+result.cycle.used+' of '+result.cycle.budget+' runs. Open Notebook for details.')
     if(result.cycle.done)break
     if(automatic)await new Promise(resolve=>setTimeout(resolve,350))
     if(!automatic&&!stopping)break
@@ -258,7 +259,7 @@
    await resumeBook(key)
    await library()
    message('Cycle saved. Review the notebook before interpreting the result.')
-  }finally{runningCycle=false;cycleView(report)}
+  }finally{runningCycle=false;cycleView(report);window.labSpace?.progress('')}
  }
  $('cStep').onclick=()=>task(()=>cycle(report.cycle?'next':'start',false))
  $('cAuto').onclick=()=>task(()=>cycle(report.cycle?'next':'start',true))
@@ -417,7 +418,7 @@
   busy=true
   controls()
   try{await action()}catch(e){message(e.message,true)}
-  finally{busy=false;controls()}
+  finally{busy=false;controls();window.labSpace?.progress('')}
  }
  async function request(raw,op){
   const response=await fetch('/project-'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:raw})
@@ -521,6 +522,7 @@
   const rule=approvedRule
   approvedRule=null
   const raw=recorded||draft()
+  window.labSpace?.progress('Running the project locally. Keep this tab open until the result arrives.')
   message('Running locally…')
   const recording=$('pRecord').checked
   const info=await request(raw,recording?'record/'+(book||'new'):'run')
@@ -665,12 +667,14 @@
   dirty=false
   message('Download prepared. Check credit and private details before sharing.')
  })
- window.inspectStudy=item=>task(async()=>{
+ window.projectReplayBaseline=()=>recorded?pretty(JSON.parse(recorded).expected):original?$('pExpected').textContent:''
+ window.inspectStudy=(item,onReady)=>task(async()=>{
   if(!discard())return
   const info=await request(item.file,'inspect')
   display(JSON.parse(info.file),info)
   $('pSave').hidden=false
   $('pSave').textContent='Save project'
+  onReady?.()
   window.labSpace.go('research')
  })
  window.openCubeReplay=(expected,prediction)=>{

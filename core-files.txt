@@ -163,6 +163,8 @@ proofs/Rays.lean
 propagation.py
 proposal_sim.py
 question_helper.py
+question_campaign.py
+test_question_campaign.py
 questions.py
 qwxrk.py
 qwxrk_dev.py

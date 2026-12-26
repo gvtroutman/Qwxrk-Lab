@@ -1,6 +1,14 @@
 ﻿# Portable research projects
 
-Open **Research desk → Portable projects** in the dashboard. Choose **Open .qwxrk** and select [the cube experiment](examples/cubes.qwxrk). Inspect the method and recorded result, then choose **Replay locally**. You should see two shapes with 22 exposed faces and volumes of five and six. The same surface area can enclose different volumes.
+## First result from Home
+
+1. On desktop **Home**, choose a field and predict the outcome. For example, choose Geometry and decide whether two shapes can have the same exposed area but different volumes. Choosing an answer opens the study without running it.
+2. In **Investigate**, inspect the inputs and recording setting. **Replay locally** uses the installed method. Recording stores the full inputs and result in the local notebook. You can turn it off before running.
+3. In **Analyze**, compare your prediction with the chart. The cube example has 22 exposed faces on each shape and volumes of five and six cubes. Choose **Download .qwxrk** to keep the replayable project. Your tutorial answer stays in the tab and is separate from the recorded project. Use **Add a note** to keep your interpretation.
+
+Use **Discover** for the full library. **Reproduce** opens saved .qwxrk files and compares the original with a local replay. If the results differ, check the listed fields and preserve both results. **Publish** prepares local downloads for review. Nothing is posted automatically. **Notebook** resumes recorded work. Browser preferences remember the starter field and library filter when storage is available. Download unsaved drafts before closing the tab.
+
+Use Ctrl K (Cmd K on Mac) to find a stage or experiment. Existing Explore and Research bookmarks still open Discover and Investigate.
 
 ## Three studies for independent review
 
