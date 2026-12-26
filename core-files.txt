@@ -288,6 +288,7 @@ test_workshop.py
 thermal_accuracy.py
 thermal_exchange.py
 thermal_lab/design.json
+thermal_lab/accuracy.html
 thermal_lab/finned.stl
 thermal_lab/flat.stl
 thermal_lab/index.html
@@ -384,6 +385,7 @@ knowledge.html
 knowledge_base.py
 research_grid.html
 research_grid.py
+STATIONS.md
 research_priorities.py
 station_node.py
 test_campaign_studies.py

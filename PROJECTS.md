@@ -43,9 +43,25 @@ Files can contain identifying instrument or team details. The local page does no
 ## Plan with the research assistant
 
 1. Choose **Research → Plan with assistant**. Enter a question such as “Does the mean increase exceed 5 mL across paired measurements?” and choose **Suggest a method**. The offline assistant matches keywords to the six guided templates. Check the proposed method yourself. A suggestion does not establish that the design answers your question.
-2. Choose **Field trials**. For this exercise, use the synthetic sample. Write “The mean B minus A exceeds 5 mL” as your prediction. Choose **Greater than** and enter **5**. Review the comparison, units and possible confounders. The lab evaluates the numeric rule, so update it if you change your prediction. For a real study, import your measurements and provide their source.
-3. Choose **Review inputs**. Check the exact method, sources, decision rule, inputs and recording preference. **Approve and run once** authorizes one local plugin call. It stops on success or error. A simulation call can evaluate a whole seeded batch. Additional runs require a new action.
-4. In **Analyze**, inspect the draft conclusion. The synthetic mean increase is 2 mL, below the threshold. Edit the conclusion and, if recording was enabled, choose **Edit in notebook → Append entry**. Your approved plan appears in project notes. Only appended conclusions become notebook entries. A later revision inherits the original notes, so document any changes to the plan.
+2. Choose **Field trials**. For this exercise, use the synthetic sample. Write “The mean B minus A exceeds 5 mL” as your prediction. Choose **Greater than** and enter **5**. The lab evaluates the numeric rule, so update it if you change your prediction.
+3. Answer the remaining **Worth running?** questions, described below, or choose **Skip to the design**. Then review the comparison, units and possible confounders. For a real study, import your measurements and provide their source.
+4. Choose **Review inputs**. Check the exact method, sources, decision rule, inputs and recording preference. **Approve and run once** authorizes one local plugin call. It stops on success or error. A simulation call can evaluate a whole seeded batch. Additional runs require a new action.
+5. In **Analyze**, inspect the draft conclusion. The synthetic mean increase is 2 mL, below the threshold. Edit the conclusion and, if recording was enabled, choose **Edit in notebook → Append entry**. Your approved plan appears in project notes. Only appended conclusions become notebook entries. A later revision inherits the original notes, so document any changes to the plan.
+
+### Decide whether the study is worth running
+
+Before the design, the assistant asks four questions, one per screen.
+
+1. **What do you think will happen?** Set the prediction and the numeric rule that decides whether it was right.
+2. **How sure are you?** Give a chance from 0 to 100% that the rule will be met. At 5% or below, or 95% or above, the lab warns that the run may teach you little.
+3. **What would you do with the answer?** Describe your next action for each outcome. The lab warns you if both lead to the same action.
+4. **Why answer this now?** Name what changed, such as a new tool, dataset or decision.
+
+Warnings never block a run. Repeating a result that others rely on can be worthwhile even when you expect agreement. The action and timing answers start as examples, and the record marks any you leave unedited. The confidence slider has no default answer. Skipped questions are recorded as not answered.
+
+The answers are saved in the project notes with the plan. After the run, the draft conclusion shows your stated chance and the action you planned for that outcome. The lab does not yet summarize forecasts across studies. **New research project** and **Import measurements** keep their shorter setup without these questions.
+
+The questions draw on [On Taste](https://sciscape.io/taste) by Claire Wang.
 
 ### Compare evidence and choose a follow-up
 
