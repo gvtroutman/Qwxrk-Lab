@@ -1257,6 +1257,7 @@ article,dialog{background:var(--panel);border:1px solid var(--line);border-radiu
    </article>
   </div>
  </details>
+ <a href="/picks">Worth a look · full genetic search picks</a>
  <p id=galleryNote>Loading shapes…</p>
  <div id=galleryWork class=workbench hidden>
   <article id=galleryFlow></article>
@@ -2896,7 +2897,7 @@ function render(){
  $('btn'+name).disabled=x.done&&!x.mission
  if(!x.mission||s||!x.done){
  $('bar'+name).style.width=(s?100:x.jobs/x.limit*100)+'%'
- $('sub'+name).textContent=state.errors[name]||(x.done?'Complete':!x.on?'Paused after active batches':s?'V2 '+num(x.currentN)+' generated · '+x.top.filter(v=>v.passed).length+' shortlisted passes':(100*x.jobs/x.limit).toFixed(2)+'% of '+num(x.limit)+' batches')
+ $('sub'+name).textContent=state.errors[name]||(x.done?'Complete':!x.on?'Paused after active batches':s?'Current '+num(x.currentN)+' generated · '+x.top.filter(v=>v.passed).length+' shortlisted passes':(100*x.jobs/x.limit).toFixed(2)+'% of '+num(x.limit)+' batches')
  }
  }
  const overview=tab==='overview'

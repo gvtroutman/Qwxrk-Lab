@@ -1,0 +1,109 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Field Lab · Observatory</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;background:#101718;color:#f4f4eb;padding:24px 4%;font:15px/1.5 system-ui}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding-bottom:18px;border-bottom:1px solid #364849}small,label,code{font:12px monospace;color:#a8bbb8;letter-spacing:.03em}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.055em;margin:22px 0 0}h2{font-size:19px;font-weight:600;margin:0}p{color:#aec0be;margin:6px 0 18px}button,a{color:#cef6e7;background:#263838;border:0;border-radius:8px;padding:9px 13px;font:600 13px system-ui;text-decoration:none;cursor:pointer}button:hover,a:hover{background:#385453}button:disabled{opacity:.6}strong,#online{color:#91edc8}.metrics,.cards{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:20px 0}article{background:#172425;padding:19px;border-radius:15px;min-width:0}article b{display:block;font:500 clamp(23px,3vw,38px) system-ui;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}.cards article{display:flex;flex-direction:column;gap:10px}.cards img{width:100%;max-height:210px;object-fit:contain}.cards p{font-size:13px;overflow-wrap:anywhere;margin:0}.bar{height:5px;background:#304041;border-radius:4px;overflow:hidden;margin:16px 0}.bar div{background:#96edcd;height:100%}nav{justify-content:flex-start;margin-top:28px}nav button.active{background:#a4f0d0;color:#112726}i{display:block;height:110px;border-radius:9px}dialog{background:#172425;color:white;border:1px solid #48645e;border-radius:16px;width:min(420px,90%)}dialog::backdrop{background:#000a}#trial{position:fixed;inset:0;background:#898989}#disc{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(55vw,50vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center}#disc:after{content:'';background:black;width:8px;height:8px;border-radius:50%}#stop{position:absolute;bottom:5%;left:50%;transform:translateX(-50%)}@media(max-width:650px){.metrics{grid-template-columns:1fr}.cards img{max-height:175px}}
+#controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid #364849;margin:15px 0;padding-top:16px}
+#controls[hidden]{display:none}select{background:#172425;color:#cef6e7;padding:9px 12px;border:1px solid #405858;border-radius:8px;font-size:15px;max-width:100%}
+#controls h1{margin-right:auto}.shapes{grid-template-columns:1fr}.shapes article{display:grid;grid-template-columns:minmax(190px,32%) 1fr;gap:20px;align-items:center}
+.shapes img{max-height:260px}.shapes section{display:grid;gap:10px;min-width:0}.shapes p{font-size:15px}
+details{margin:0 0 20px;color:#aec0be}summary{cursor:pointer;color:#91edc8}.shapes code{overflow-wrap:anywhere}#nodes{overflow-wrap:anywhere}
+@media(max-width:600px){.shapes article{display:flex;gap:10px;align-items:stretch}.shapes img{max-height:210px}#controls h1{width:100%}}
+header{position:sticky;top:0;background:#101718;z-index:2;padding:10px 0}#online{margin-left:auto}
+#activity{padding:10px 0;border-bottom:1px solid #364849;margin-bottom:0}
+#activity summary{font-size:15px}#nodes{margin:15px 0}#activity a{display:inline-block;margin-bottom:10px}
+nav{margin-top:15px}#controls{margin-top:12px;border:0;padding-top:6px}#guide{margin-bottom:12px}
+#guide p{max-width:78ch}.shapes article{padding:16px}.shapes img{max-height:310px}
+#barshape{display:none}#metrics article:first-child .bar{display:none}
+@media(max-width:600px){body{padding-top:0}#online{font-size:11px}#controls select{max-width:50%}#controls button{padding-inline:8px}.shapes img{max-height:215px}#nodes{font-size:14px}}
+</style>
+<header><strong><a href="/">← Field Lab</a></strong><small id=online>Connecting…</small><button id=btnshape aria-label="Pause or resume shape searches">Pause</button></header>
+<details id=activity><summary id=overview>Search activity</summary><p id=nodes></p>
+<div class=metrics id=metrics></div><a href="/archive.json" download="FieldLab.json">Export archive ↓</a></details>
+<nav><button id=shape>Shape Field</button><button id=color>Color Field</button></nav>
+<div id=controls><h1 style="font-size:26px;margin:0">Worth a look</h1><select id=family aria-label="Formula category"><option value="">All categories</option></select><button id=all>Show recent results</button></div>
+<details id=guide><summary>How picks work</summary><p>Each full search tries 6,720 shapes. One finalist can pass the three mesh checks, 100 rebuild trials and audit. We shortlist shapes with at least 97 successful rebuilds and either 80% geometric rarity or two unusual features. Close matches and recent repeats are excluded.</p><p>Rarity compares the distance to 202 library models with 70 historical distances. An extra screen adds 1,200 generated shapes and checks tunnel count, surface differences, asymmetry and formula structure. These measurements cannot establish historical originality. Marking a pick seen hides it in this browser. The archive keeps all completed batches.</p></details>
+<p id=hint></p><div class=cards id=cards></div>
+<dialog id=promptBox><h2>Afterimage trial</h2><p>Look at the dot for 20 seconds, then another 6 seconds as the field changes. Blink normally. Use comfortable brightness and stop if uncomfortable. Let afterimages fade between trials.</p><div class=row><button id=cancel>Back</button><button id=play>Start trial</button></div></dialog>
+<div hidden id=trial><div id=disc></div><button id=stop>Stop</button></div>
+<script>
+const $=id=>document.getElementById(id),num=n=>n.toLocaleString('en-US')
+let tab='shape',state,prior='',choice,timer
+let browse=false
+const seen=new Set()
+try{for(const id of JSON.parse(localStorage.getItem('field.seen')||'[]'))seen.add(id)}catch{}
+$('family').onchange=()=>render()
+$('all').onclick=()=>{browse=!browse;render()}
+for(const name of ['shape','color']){
+ $('metrics').insertAdjacentHTML('beforeend','<article><div class=row><h2>'+$(name).textContent+'</h2>'+(name==='color'?'<button id="btncolor">…</button>':'')+'</div><b id="n'+name+'">—</b><small id="msg'+name+'"></small><div class=bar><div id="bar'+name+'"></div></div><label id="sub'+name+'"></label></article>')
+ $(name).onclick=()=>{tab=name;render()}
+ $('btn'+name).onclick=async()=>{await fetch('/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});refresh()}
+}
+function render(){
+ if(!state)return
+ $('online').textContent='● '+state.workers.length+' workers'
+ $('overview').textContent='Activity · '+num(state.shape.n)+' attempts · '+state.shape.top.length+' recent '+(state.shape.top.length===1?'pick':'picks')
+ if(Object.keys(state.errors).length)$('activity').open=true
+ $('nodes').textContent=state.workers.map(([w,j])=>w+' · '+j).join('     /     ')||'Waiting for a worker heartbeat…'
+ for(const name of ['shape','color']){
+ const x=state[name],s=name==='shape'
+ $(name).className=tab===name?'active':''
+ $('n'+name).textContent=num(x.n)
+ $('msg'+name).textContent=(s?'SHAPE ATTEMPTS':'PAIR CHECKS')+' · '+num(x.jobs)+' BATCHES'
+ $('btn'+name).textContent=x.done?'Complete':x.on?'Pause':'Resume'
+ $('btn'+name).disabled=x.done
+ $('bar'+name).style.width=(s?100:x.n/33**6*100)+'%'
+ $('sub'+name).textContent=state.errors[name]||(x.done?'Complete':!x.on?'Paused after active batches':s?num(x.full)+' full searches · '+x.top.length+' recent '+(x.top.length===1?'pick':'picks'):(100*x.n/33**6).toFixed(1)+'% of '+num(33**6))
+ }
+ const shapes=tab==='shape',data=state.shape
+ if($('family').options.length===1)for(const c of data.categories)$('family').add(new Option(c,c))
+ $('guide').hidden=$('controls').hidden=!shapes
+ $('controls').querySelector('h1').textContent=browse?'Recent results':'Worth a look'
+ $('all').textContent=browse?'Back to picks':'Show recent results'
+ $('cards').classList.toggle('shapes',shapes)
+ const key=r=>r.seed+'-'+r.index
+ const list=shapes?(browse?[...data.recent,...data.legacy]:data.top).filter(r=>
+   (!$('family').value||r.category===$('family').value)&&(browse||!seen.has(key(r)))):state.color.top
+ const id=JSON.stringify([tab,browse,$('family').value,list,[...seen],!!data.full])
+ if(id===prior)return
+ prior=id
+ $('hint').textContent=tab==='shape'?(browse?'Latest 48 distinct full-search finalists.':'New picks appear here automatically. Originality requires review.'):'One leader per hue range. Scores estimate contrast gain in arbitrary units. Trials are optional.'
+ $('cards').replaceChildren()
+ if(!list.length)$('cards').textContent=!shapes?'Waiting for color results…':!data.full?'Waiting for the first full search to finish…':browse?'No results in this category.':'You’re caught up. No new picks here.'
+ for(const r of list){
+ const card=document.createElement('article')
+ if(tab==='shape'){
+ const path='/mesh/'+Number(r.seed)+'/'+Number(r.index)
+ card.innerHTML='<img loading="lazy" alt="Shape preview" src="'+path+'.png"><section><div class=row><strong></strong><small></small></div><h2></h2><p></p><p></p><div class=row><code>'+Number(r.seed)+' / '+Number(r.index)+'</code><a download href="'+path+'.stl">STL ↓</a></div></section>'
+ card.querySelector('strong').textContent=r.category||'Legacy result'
+ card.querySelector('small').textContent=r.pick?'SHORTLIST':r.hits?'AUDITED':'EARLIER SCREEN'
+ card.querySelector('h2').textContent=r.reason||'Saved from Field Lab 0.1'
+ const lines=card.querySelectorAll('p')
+ lines[0].textContent=r.handles+' tunnels'+(r.hits?' · '+r.hits+'/100 rebuilds · '+r.rarity+'% geometric rarity':'')
+ lines[1].textContent='Nearest reference · '+r.nearest+' ('+Number(r.distance).toFixed(3)+')'
+ if(r.pick){
+   const btn=document.createElement('button'),k=key(r)
+   btn.textContent=seen.has(k)?'Restore pick':'Mark seen'
+   btn.onclick=()=>{
+     if(seen.has(k))seen.delete(k);else seen.add(k)
+     try{localStorage.setItem('field.seen',JSON.stringify([...seen]))}catch{}
+     render()
+   }
+   card.querySelector('section .row:last-child').append(btn)
+ }
+ }else{
+ card.innerHTML='<div class=row><small>HUE '+(Number(r.bin)+1)+'</small><strong>'+Number(r.score).toFixed(4)+'</strong></div><i></i><code></code><button>View trial →</button>'
+ card.querySelector('i').style.background='linear-gradient(90deg,'+r.a+' 50%,'+r.b+' 50%)'
+ card.querySelector('code').textContent=r.a+' → '+r.b
+ card.querySelector('button').onclick=()=>{choice=r;$('promptBox').showModal()}
+ }
+ $('cards').append(card)
+ }
+}
+async function refresh(){try{state=await(await fetch('/picks-state')).json();render()}catch{$('online').textContent='Disconnected · retrying'}}
+$('cancel').onclick=()=>$('promptBox').close()
+$('play').onclick=()=>{$('promptBox').close();$('trial').hidden=false;$('trial').style.background='#898989';$('disc').style.background=choice.a;timer=setTimeout(()=>{$('trial').style.background=choice.b;$('disc').style.background='transparent';timer=setTimeout(end,6000)},20000)}
+function end(){clearTimeout(timer);$('trial').hidden=true}
+$('stop').onclick=end
+document.onvisibilitychange=()=>{if(document.hidden)end()}
+document.onkeydown=e=>{if(e.key==='Escape')end()}
+refresh();setInterval(refresh,2500)
+</script></html>

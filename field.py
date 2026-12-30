@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.request import Request,build_opener,ProxyHandler
 from pathlib import Path
 import modules as m
+import full_shapes as full
 import research
 import observatory
 import desk
@@ -45,6 +46,8 @@ def init(folder, campaigns=False):
     projects.journal=qwxrk.evidence_log.Journal(folder)
     db=sqlite3.connect(folder/'research.sqlite',check_same_thread=False)
     db.executescript("""
+    CREATE TABLE IF NOT EXISTS shape_findings(job INTEGER PRIMARY KEY, picked INTEGER, data TEXT);
+    CREATE INDEX IF NOT EXISTS shape_selected ON shape_findings(picked,job);
     CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY, enabled INTEGER);
     CREATE TABLE IF NOT EXISTS jobs(name TEXT,id INTEGER,lease TEXT,until REAL,n INTEGER,results TEXT, PRIMARY KEY(name,id));
     CREATE INDEX IF NOT EXISTS pending ON jobs(name,n,until);
@@ -111,7 +114,7 @@ def merge(name,items):
         if len(keep)==12:break
     return keep
 
-def claim(w):
+def claim(w,full_search=False):
     global turn
     workers[w]=(time.time(),'Idle')
     names=[*m.MODULES, 'conjecture', *open_math.NAMES]
@@ -153,6 +156,10 @@ def claim(w):
         db.execute('INSERT OR REPLACE INTO jobs VALUES(?,?,?,?,NULL,NULL)',(name,j,ticket,time.time()+120))
         workers[w]=(time.time(),name+' / '+str(j))
         job=dict(name=name,id=j,lease=ticket)
+        if full_search and name=='shape' and j%2==0:
+            job['full_shape']=True
+            workers[w]=(time.time(),full.progress(job,0))
+            return job
         if name in open_math.NAMES:
             previous=leaders(name)
             if previous and (name=='cavities' or (name=='no3' and j%6) or (name=='heilbronn' and j%5==1)):
@@ -165,7 +172,8 @@ def claim(w):
             job['plan']=research.plan(db,name,j,leaders(name),model)
         if model and name=='shape':
             # Every fourth job tests both rules on the same shapes. The others use whichever is ahead.
-            mode='both' if j%4==0 else research.duel(db,name)['use']
+            adaptive_id=j//2 if full_search else j
+            mode='both' if adaptive_id%4==0 else research.duel(db,name)['use']
             job['policy']={'weights':model['weights'],'mode':mode}
         return job
     return {}
@@ -181,6 +189,11 @@ def finish(d):
         db.execute('UPDATE jobs SET until=0 WHERE name=? AND id=?',args[:2])
         return False
     n,items=d['result']
+    if name=='shape' and d.get('full_shape'):
+        if n!=full.sc.BATCH or j%2:raise ValueError('Invalid full search')
+        full.shape_result(db,j//2,items)
+        db.execute('UPDATE jobs SET n=?,results=? WHERE name=? AND id=?',(n,json.dumps(items,allow_nan=False),name,j))
+        return True
     if name in open_math.NAMES:
         if type(n) is not int or not 1<=n<=5001 or items['batch']!=j:
             raise ValueError('Bad math batch')
@@ -244,7 +257,7 @@ def status():
         if name in research.BOUNDS:out[name].update(memory=research.stats(db,name),methods=research.methods(db,name))
         if name=='shape':
             previous=db.execute('SELECT previous_jobs FROM shape_versions WHERE version=2').fetchone()[0]
-            out[name].update(duel=research.duel(db,name),version=2,currentN=48*(count-previous))
+            out[name].update(duel=research.duel(db,name),version=2,currentN=n-48*previous)
         model=learning.current(db,name)
         if model:model.pop('weights')
         trained=db.execute('SELECT count(*) FROM samples WHERE name=?',(name,)).fetchone()[0]
@@ -372,6 +385,12 @@ class Handler(BaseHTTPRequestHandler):
             for path in sky.parent.glob('r01059_*_preview.png'):
                 if self.path=='/sky/'+path.name:return self.send(path.read_bytes(),'image/png')
             return self.send_error(404)
+        if self.path=='/picks':
+            return self.send((ROOT/'picks.html').read_bytes(),'text/html; charset=utf-8')
+        if self.path=='/picks-state':
+            with lock:
+                out=full.dashboard(db,workers,errors)
+            return self.send(out)
         if self.path in ['/state','/archive.json']:
             with lock:
                 out=status()
@@ -392,7 +411,7 @@ class Handler(BaseHTTPRequestHandler):
                 _,_,s,file=self.path.split('/')
                 i,ext=file.split('.')
                 seed,index=int(s),int(i)
-                if not ((20700000000000<=seed<20701000000000 or m.geo.V2_SEED<=seed<m.geo.V2_LIMIT) and 0<=index<48):raise ValueError()
+                if not full.sc.valid_model(seed,index) and not ((20700000000000<=seed<20701000000000 or m.geo.V2_SEED<=seed<m.geo.V2_LIMIT) and 0<=index<48):raise ValueError()
                 if ext=='png':return self.send(m.preview(seed,index),'image/png')
                 if ext=='stl':return self.send(m.model(seed,index).export(file_type='stl'),'application/octet-stream')
             except Exception:pass
@@ -557,7 +576,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(dict(ok=True,result=tools.post(self.path,d)))
                 except (ValueError,KeyError,TypeError,StopIteration) as e:return self.send(dict(ok=False,error=str(e) or 'Check the values'))
             with lock,db:
-                if self.path=='/claim':out=claim(d['worker'])
+                if self.path=='/claim':out=claim(d['worker'],d.get('full_shape')==True)
+                elif self.path=='/renew-shape':out=full.renew(db,workers,d)
                 elif self.path=='/finish':out=finish(d)
                 elif self.path=='/citizen-toggle':out=science.toggle()
                 elif self.path=='/research-run':out=reports.run()
@@ -593,10 +613,10 @@ def work(token,label):
         req=Request(url+path,json.dumps(d).encode(),{'Content-Type':'application/json','X-Worker':token})
         with urlopen(req,timeout=15) as r:return json.load(r)
     while True:
-        job=post('/claim',dict(worker=label))
+        job=post('/claim',dict(worker=label,full_shape=True))
         if not job:time.sleep(2);continue
         try:
-            job['result']=compute(job)
+            job['result']=full.run(job,label,post) if job.get('full_shape') else compute(job)
             job.pop('plan',None)
         except Exception as e:traceback.print_exc();job['error']=str(e)
         post('/finish',job)
